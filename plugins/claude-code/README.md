@@ -49,3 +49,5 @@ After merging upstream, regenerate the manifests and subagents, then test:
 node plugins/claude-code/generate.mjs
 npm run test:claude-code
 ```
+
+`generate.mjs --list` prints the path of each generated file and writes nothing.

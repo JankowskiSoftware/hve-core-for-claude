@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -95,6 +95,11 @@ test('a rule arrives once for each agent, from any working directory, and again 
     runHook(event('SessionStart'), options);
     assert.notEqual(runHook(read, options), '');
     assert.ok(guide(loadRules()).length < 10_000);
+});
+
+test('--list prints the path of each generated file', () => {
+    const out = execFileSync(process.execPath, [path.join(REPO, 'plugins/claude-code/generate.mjs'), '--list'], { encoding: 'utf8' });
+    assert.deepEqual(out.trimEnd().split('\n'), Object.keys(generate()));
 });
 
 test('generated files are up to date, and an unknown agent tool is refused', () => {

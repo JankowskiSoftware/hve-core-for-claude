@@ -4,6 +4,7 @@
  * Writes the Claude Code manifests and subagents from their Copilot sources: the root `plugin.json`,
  * the marketplace catalog, and `plugins/<package>/agents/*.agent.md`. Run it after merging upstream.
  * With `--check`, it writes nothing and fails when a generated file is out of date.
+ * With `--list`, it writes nothing and prints the path of each generated file.
  */
 
 import fs from 'node:fs';
@@ -68,11 +69,15 @@ export function generate() {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-    const stale = Object.entries(generate()).filter(([file, text]) => {
+    const files = generate();
+    const list = process.argv.includes('--list');
+    const stale = list ? [] : Object.entries(files).filter(([file, text]) => {
         const target = path.join(REPO, file);
         return !fs.existsSync(target) || fs.readFileSync(target, 'utf8') !== text;
     });
-    if (process.argv.includes('--check')) {
+    if (list) {
+        for (const file of Object.keys(files)) console.log(file);
+    } else if (process.argv.includes('--check')) {
         for (const [file] of stale) console.error(`Out of date: ${file}. Run node plugins/claude-code/generate.mjs`);
         process.exitCode = stale.length ? 1 : 0;
     } else {
