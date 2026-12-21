@@ -114,9 +114,9 @@ test('a rule arrives once for each agent, from any working directory, and again 
     assert.match(runHook(read, options), /copilot-tracking\.instructions\.md/);
     assert.equal(runHook(read, options), '');
     assert.notEqual(runHook({ ...read, agent_id: 'x' }, options), '');
-    const worktree = path.join(temp, '.claude/worktrees/w');
+    const worktree = path.join(temp, '.claude/w');
     fs.mkdirSync(worktree, { recursive: true });
-    fs.writeFileSync(path.join(worktree, '.git'), 'gitdir: elsewhere');
+    fs.writeFileSync(path.join(worktree, '.git'), '');
     assert.match(runHook({ ...read, agent_id: 'w', tool_input: { file_path: path.join(worktree, '.copilot-tracking/plans/a.md') } }, options), /copilot-tracking\.instructions\.md/);
     runHook(event('SessionStart'), options);
     assert.notEqual(runHook(read, options), '');
