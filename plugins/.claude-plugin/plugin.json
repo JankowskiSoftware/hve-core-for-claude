@@ -1,0 +1,61 @@
+{
+  "name": "hve-core",
+  "description": "Core HVE Core workflows, guard-isolated subagents, skills, rules, and canvases (excludes opt-in hve-experimentation, which can be installed alongside it). Do not combine with core focused plugins.",
+  "author": {
+    "name": "Microsoft",
+    "url": "https://www.microsoft.com"
+  },
+  "homepage": "https://github.com/microsoft/hve-core",
+  "repository": "https://github.com/JankowskiSoftware/hve-core-for-claude",
+  "license": "MIT",
+  "keywords": [
+    "hve",
+    "hve-core",
+    "agents",
+    "prompts",
+    "instructions",
+    "skills"
+  ],
+  "skills": [
+    "./base/skills/code-review",
+    "./base/skills/hve-builder",
+    "./base/skills/hve-setup",
+    "./base/skills/rpi",
+    "./delivery/skills/backlog",
+    "./delivery/skills/documentation",
+    "./delivery/skills/git-workflow",
+    "./delivery/skills/investigation",
+    "./planning/skills/ai-evaluation",
+    "./planning/skills/architecture",
+    "./planning/skills/data-engineering",
+    "./planning/skills/data-science",
+    "./planning/skills/design-thinking",
+    "./planning/skills/engagement-reporting",
+    "./planning/skills/presentation-media-production",
+    "./planning/skills/requirements",
+    "./planning/skills/ux-design",
+    "./trust-and-safety/skills/accessibility",
+    "./trust-and-safety/skills/privacy",
+    "./trust-and-safety/skills/responsible-ai",
+    "./trust-and-safety/skills/security",
+    "./trust-and-safety/skills/supply-chain"
+  ],
+  "agents": [
+    "./claude-code/agents/evidence-collector.md",
+    "./claude-code/agents/outlook-drafter.md",
+    "./claude-code/agents/cve-reachability-assessor.md",
+    "./claude-code/agents/privacy-control-assessor.md",
+    "./claude-code/agents/rai-governance-assessor.md",
+    "./claude-code/agents/security-assessor.md",
+    "./claude-code/agents/security-verifier.md"
+  ],
+  "hooks": "./claude-code/hooks/hooks.json",
+  "mcpServers": {
+    "canvas": {
+      "command": "node",
+      "args": [
+        "${CLAUDE_PLUGIN_ROOT}/claude-code/canvas/host.mjs"
+      ]
+    }
+  }
+}

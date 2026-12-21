@@ -55,6 +55,7 @@ Use HVE Core in GitHub Copilot to draft requirements, plan changes, and review t
 | What you want to do                                  | Start here                                                                                                                           |
 |------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------|
 | Install HVE Core in Copilot CLI, App, or VS Code     | [Install HVE Core](#install-hve-core)                                                                                                |
+| Install HVE Core in Claude Code, desktop or terminal | [HVE Core on Claude Code](plugins/claude-code/README.md)                                                                             |
 | Share plugin defaults with a team                    | [Team Adoption Guide](docs/customization/team-adoption.md)                                                                           |
 | Map retired agents or prompts to consolidated skills | [Skill Migration Poster](#architecture-and-skill-migration-posters) and [Migration Guide](docs/getting-started/package-migration.md) |
 | Browse workflows by engineering task                 | [Workflows](docs/agents/README.md) and [Skills Reference](docs/reference/skills/README.md)                                           |

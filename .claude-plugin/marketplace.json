@@ -1,0 +1,19 @@
+{
+  "name": "hve-core",
+  "description": "HVE Core for Claude Code",
+  "owner": {
+    "name": "JankowskiSoftware"
+  },
+  "plugins": [
+    {
+      "name": "hve-core",
+      "source": "./plugins",
+      "description": "Core HVE Core workflows, guard-isolated subagents, skills, rules, and canvases (excludes opt-in hve-experimentation, which can be installed alongside it). Do not combine with core focused plugins."
+    },
+    {
+      "name": "hve-experimentation",
+      "source": "./plugins/experimentation",
+      "description": "Opt-in experimental skills including Caveman prose mode, Copilot OpenTelemetry metrics, synthetic Design Thinking demo setup, and Mural board integration. Excluded from the default hve-core bundle."
+    }
+  ]
+}
