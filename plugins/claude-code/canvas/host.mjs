@@ -16,7 +16,7 @@ import { fileURLToPath } from 'node:url';
 
 import { requireKey, withKey } from './access.mjs';
 import { createOutbox, outboxFolder } from './outbox.mjs';
-import { canvases, session } from './sdk.mjs';
+import { canvases, joining, session } from './sdk.mjs';
 import { createSessionMirror } from './sessions.mjs';
 import { nameHost, nameHostInScripts } from './wording.mjs';
 
@@ -112,20 +112,49 @@ registerHooks({
 });
 nameHostInScripts();
 requireKey();
-/** The sessions the extensions joined. The RPI inbox serves only the session it joined, so a new one needs a new join. */
-const joinedSessions = new Set();
-async function joinCurrentSession() {
-    const id = currentSession();
-    if (joinedSessions.has(id)) return;
-    joinedSessions.add(id);
+async function loadExtensions(joinedSession, query = '') {
+    joining.session = joinedSession;
     for (const folder of fs.readdirSync(fileURLToPath(EXTENSIONS))) {
-        const entry = new URL(`${folder}/extension.mjs?session=${id}`, EXTENSIONS);
+        const entry = new URL(`${folder}/extension.mjs${query}`, EXTENSIONS);
         if (!fs.existsSync(fileURLToPath(entry))) continue;
         await import(entry.href).catch((error) => log(`Canvas extension ${folder} did not load: ${error.stack}`));
     }
 }
-await joinCurrentSession();
-setInterval(() => void joinCurrentSession(), CURRENT_REFRESH_MS).unref();
+
+// The first load owns the canvases, which follow the current session. An extension that knows no
+// session while it loads starts no inbox; the RPI inbox serves one session for good, so each
+// session gets a load of its own, which can send only while that session is the current one.
+let isLoaded = false;
+await loadExtensions(Object.create(session, { sessionId: { get: () => (isLoaded ? currentSession() : undefined) } }));
+isLoaded = true;
+const served = new Set();
+let current;
+let isFollowing = false;
+async function followSession() {
+    const id = currentSession();
+    if (isFollowing || id === current) return;
+    isFollowing = true;
+    try {
+        if (!served.has(id)) {
+            served.add(id);
+            await loadExtensions(Object.create(session, {
+                sessionId: { value: id },
+                send: { get: () => (currentSession() === id ? session.send : undefined) },
+            }), `?session=${id}`);
+        }
+        // An open Session Log learns the current session only when it is opened.
+        for (const { canvasId, instanceId } of [...open.values()]) {
+            if (canvasId === 'hve-core-session-log') await openCanvas({ canvasId, instanceId });
+        }
+        current = id;
+    } catch (error) {
+        log(`Could not follow the session: ${error.message}`);
+    } finally {
+        isFollowing = false;
+    }
+}
+await followSession();
+setInterval(() => void followSession(), CURRENT_REFRESH_MS).unref();
 
 const text = (description) => ({ type: 'string', description });
 const tools = {

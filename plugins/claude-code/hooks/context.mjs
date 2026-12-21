@@ -57,16 +57,28 @@ function isFirst(folder, name) {
     }
 }
 
+/** The repository or worktree that holds `file`, or null. */
+function repositoryOf(file) {
+    for (let folder = path.dirname(file); folder !== path.dirname(folder); folder = path.dirname(folder)) {
+        if (fs.existsSync(path.join(folder, '.git'))) return folder;
+    }
+    return null;
+}
+
 export function run(event, { data = process.env.CLAUDE_PLUGIN_DATA, project = process.env.CLAUDE_PROJECT_DIR } = {}) {
     const seen = path.join(data, 'rules', event.session_id);
     if (event.hook_event_name === 'SessionStart') fs.rmSync(seen, { recursive: true, force: true });
     if (event.hook_event_name !== 'PreToolUse') return guide(loadRules());
     const target = event.tool_input?.file_path;
     if (!target) return '';
-    const relative = path.relative(project ?? event.cwd, target).split(path.sep).join('/');
+    // A worktree inside the project has its own root, and the globs count from there too.
+    const roots = [project ?? event.cwd, repositoryOf(target)].filter(Boolean);
+    const relatives = roots.map((root) => path.relative(root, target).split(path.sep).join('/'));
     const folder = path.join(seen, event.agent_id ?? 'main');
     fs.mkdirSync(folder, { recursive: true });
-    return contextOf(rulesFor(loadRules(), relative).filter(({ file }) => isFirst(folder, path.basename(file))));
+    const rules = loadRules();
+    const matching = new Set(relatives.flatMap((relative) => rulesFor(rules, relative)));
+    return contextOf([...matching].filter(({ file }) => isFirst(folder, path.basename(file))));
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

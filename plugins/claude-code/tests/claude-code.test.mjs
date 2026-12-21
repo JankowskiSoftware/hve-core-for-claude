@@ -14,6 +14,7 @@ import { createSessionMirror } from '../canvas/sessions.mjs';
 import { nameHost } from '../canvas/wording.mjs';
 import { convertAgent, generate } from '../generate.mjs';
 import { contextOf, guide, loadRules, rulesFor, run as runHook } from '../hooks/context.mjs';
+import { createStore } from '../../base/extensions/rpi-workflow/lib/store.mjs';
 import { SessionCatalog } from '../../base/extensions/session-log/lib/sessions.mjs';
 
 /** "Copilot" as a word, unless it names a product a recorded session came from. */
@@ -113,6 +114,10 @@ test('a rule arrives once for each agent, from any working directory, and again 
     assert.match(runHook(read, options), /copilot-tracking\.instructions\.md/);
     assert.equal(runHook(read, options), '');
     assert.notEqual(runHook({ ...read, agent_id: 'x' }, options), '');
+    const worktree = path.join(temp, '.claude/worktrees/w');
+    fs.mkdirSync(worktree, { recursive: true });
+    fs.writeFileSync(path.join(worktree, '.git'), 'gitdir: elsewhere');
+    assert.match(runHook({ ...read, agent_id: 'w', tool_input: { file_path: path.join(worktree, '.copilot-tracking/plans/a.md') } }, options), /copilot-tracking\.instructions\.md/);
     runHook(event('SessionStart'), options);
     assert.notEqual(runHook(read, options), '');
     assert.ok(guide(loadRules()).length < 10_000);
@@ -193,14 +198,28 @@ test('the host offers the canvases and opens them', async (t) => {
     const missing = await request('tools/call', { name: 'invoke_canvas_action', arguments: { instanceId: 'none', actionName: 'get_state' } });
     assert.match(missing.content[0].text, /^canvas_not_open/);
 
-    // After /clear, the host serves the new session, and the canvases stay open.
+    // After /clear, the host takes the items sent to the new session only, and the canvases stay open.
     const cleared = SESSION.replace('1111', '9999');
     const folder = outboxFolder(data, process.pid);
     fs.mkdirSync(folder, { recursive: true });
     fs.writeFileSync(path.join(folder, 'session'), cleared);
-    const isServed = () => fs.globSync(`extension-data/**/*${cleared}*`, { cwd: data }).length > 0;
-    for (let tries = 0; !isServed() && tries < 100; tries += 1) await new Promise((resolve) => setTimeout(resolve, 50));
-    assert.ok(isServed(), 'the RPI inbox serves the new session');
+    const [presence] = fs.globSync('extension-data/**/presence', { cwd: data });
+    const store = createStore({ root: path.join(data, presence, '..') });
+    t.after(() => store.close());
+    const entriesOf = async (id) => (await store.loadInbox(id)).entries.length;
+    // An entry whose task is gone is dropped when a process takes it.
+    for (const id of [SESSION, cleared]) {
+        await store.updateInbox(id, () => ({
+            entries: [{ id: 'entry-1', taskDoc: 'rpi-gone-0123456789', itemIds: ['FB-001'], from: { sessionId: id, handle: 'ABCD' }, createdAt: new Date().toISOString(), state: 'waiting', owner: null }],
+            result: null,
+        }));
+    }
+    for (let tries = 0; await entriesOf(cleared) && tries < 100; tries += 1) await new Promise((resolve) => setTimeout(resolve, 100));
+    assert.equal(await entriesOf(cleared), 0, 'takes items for the new session');
+    await new Promise((resolve) => setTimeout(resolve, 2500));
+    assert.equal(await entriesOf(SESSION), 1, 'leaves items for the old session');
+    const { sessions } = await call('invoke_canvas_action', { instanceId: 'hve-core-session-log', actionName: 'list_sessions', input: {} });
+    assert.equal(sessions.find((item) => item.sessionId === SESSION).isCurrent, false, 'the open Session Log follows the new session');
     await call('invoke_canvas_action', { instanceId: 'hve-core-rpi-workflow', actionName: 'get_state', input: {} });
 });
 
