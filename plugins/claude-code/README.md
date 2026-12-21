@@ -1,0 +1,43 @@
+# HVE Core on Claude Code
+
+This folder lets Claude Code, in the desktop app and in the terminal, run HVE Core from the same files Copilot uses. The skills, rules, and canvases stay as upstream wrote them.
+
+## Install
+
+```bash
+claude plugin marketplace add JankowskiSoftware/hve-core-for-claude
+claude plugin install hve-core@hve-core
+```
+
+Start a new session, then type `/hve-core:rpi`. The canvases need Node.js 22.15 or later on your `PATH`. `hve-experimentation@hve-core` is the opt-in package, as it is for Copilot.
+
+## How Each Part Maps
+
+| Copilot              | Claude Code                                                                                                                                     |
+|----------------------|-------------------------------------------------------------------------------------------------------------------------------------------------|
+| Skills               | The same files, named `/hve-core:<skill>`                                                                                                       |
+| Custom agents        | Subagents generated into `agents/`, with the same read-only tools                                                                               |
+| Rules with `applyTo` | `hooks/context.mjs` adds a rule when Claude first reads or changes a matching file                                                              |
+| Tool names in skills | `host-guide.md`, added at session start                                                                                                         |
+| Canvas extensions    | `canvas/host.mjs`, an MCP server that runs the unchanged extensions; the page opens in the Browser pane                                         |
+| Copilot sessions     | `canvas/sessions.mjs` mirrors recent Claude Code transcripts into the layout the canvases read, in a private temporary folder removed at exit   |
+| Send from a canvas   | `hooks/register.ts` submits the message to the session as a prompt                                                                              |
+
+`.copilot-tracking/` is the same in both hosts, so an RPI task started in one can continue in the other.
+
+## Differences From Copilot
+
+* Claude opens a canvas in the Browser pane with a tool call; an extension cannot open the pane itself.
+* A message sent from a canvas shows its full text in the chat, under the plugin's name.
+* The Session Log shows what Claude Code records. Live tool and agent definitions have no Claude Code source, so those panels say they are unavailable.
+* The canvas pages still say "Copilot" in a few places.
+* `hve-setup` still describes installing for Copilot.
+
+## Maintain
+
+After merging upstream, regenerate the manifests and subagents, then test:
+
+```bash
+node plugins/claude-code/generate.mjs
+npm run test:claude-code
+```

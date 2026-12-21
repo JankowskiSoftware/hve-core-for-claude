@@ -18,6 +18,7 @@ Repository-wide invariants for any AI coding agent operating in `microsoft/hve-c
 
 * `plugins/<pkg>/` - Focused distributable plugin packages (`base`, `delivery`, `planning`, `trust-and-safety`, `experimentation`) with flat layout (`plugin.json`, `agents/`, `instructions/`, `skills/`, `extensions/`).
 * `plugin.json` - Root `hve-core` ("All") manifest and sole component source for the VS Code extension (`extension/`). Opt-in plugins (such as `plugins/experimentation/`) are excluded from root `plugin.json` and VSIX packaging.
+* `plugins/claude-code/` - Claude Code host for the same skills, agents, rules, and canvases. `generate.mjs` writes `.claude-plugin/marketplace.json`, `plugins/.claude-plugin/`, `plugins/experimentation/.claude-plugin/`, and `plugins/claude-code/agents/`; rerun it after changing `plugin.json` or an agent.
 * `.github/plugin/marketplace.json` - Marketplace catalog and single metadata source of truth for focused plugins (`"source": "./plugins/<pkg>"`).
 * `.github/{agents,instructions,skills,extensions}/` (root level, no package subdirectory) - Repository-maintainer-only artifacts excluded from plugin and VSIX distribution.
 * `scripts/` - Automation by area (`plugins/`, `extension/`, `linting/`, `security/`, `docs/`, `devcontainer/`, `ci/`, `lib/Modules/`), with mirrored Pester tests under `scripts/tests/{category}/`.
@@ -32,7 +33,7 @@ Run the narrowest local-safe read-only checks covering your changes:
 * **Skills & AI artifacts (read-only):** `npm run validate:skills`, `npm run lint:frontmatter`, `npm run lint:artifact-portability`, `npm run lint:asset-docs`
 * **Workflows & security (read-only):** `npm run lint:pr-gate`, `npm run lint:workflows`, `npm run lint:permissions`, `npm run lint:workflow-runner`, `npm run lint:public-dependency-feeds`
 * **Markdown & code (read-only):** `npm run lint:md`, `npm run lint:tables`, `npm run lint:md-links`, `npm run spell-check`, `npm run lint:ps`, `npm run lint:py`, `npm run lint:ts`
-* **Tests (read-only):** `npm run test:ps -- -TestPath <dir>` (always invoke Pester through `npm run test:ps` and inspect `logs/pester-summary.json` and `logs/pester-failures.json`), `npm run test:py`, `npm run test:extensions`, `npm run test:code-review`, `npm run test:setup-local-dev`
+* **Tests (read-only):** `npm run test:ps -- -TestPath <dir>` (always invoke Pester through `npm run test:ps` and inspect `logs/pester-summary.json` and `logs/pester-failures.json`), `npm run test:py`, `npm run test:extensions`, `npm run test:claude-code`, `npm run test:code-review`, `npm run test:setup-local-dev`
 * **Docs site (read-only checks and build):** `npm run validate:docs`, `npm run docs:build`
 
 ### File-Writing Generators and Formatters

@@ -23,9 +23,9 @@ export function loadRules(root = PLUGIN_ROOT) {
 }
 
 /** `matchesGlob` never lets a wildcard cross a dot folder, and `.copilot-tracking` is one. */
-const undotted = (value) => value.split('/').map((part) => part.replace(/^\./, '_dot_')).join('/');
+const withoutDots = (value) => value.split('/').map((part) => part.replace(/^\./, '_dot_')).join('/');
 
-export const rulesFor = (rules, relativePath) => rules.filter(({ applyTo }) => applyTo.some((glob) => path.posix.matchesGlob(undotted(relativePath), undotted(glob))));
+export const rulesFor = (rules, relativePath) => rules.filter(({ applyTo }) => applyTo.some((glob) => path.posix.matchesGlob(withoutDots(relativePath), withoutDots(glob))));
 
 /** Rules that do not fit are named by path, so Claude reads them. */
 export function contextOf(rules) {
