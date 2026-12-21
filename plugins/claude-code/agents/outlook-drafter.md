@@ -1,5 +1,5 @@
 ---
-name: engagement-report-outlook-drafter
+name: outlook-drafter
 description: "Explicit-dispatch only (invoked by the engagement-reporting skill; do not invoke autonomously): create one approved HTML Outlook draft through a constrained draft-only boundary. Complexity: low (use fast family model and low reasoning)."
 tools: Read, mcp__WorkIQ-Mail-MCP-Server__CreateDraftMessage
 skills:

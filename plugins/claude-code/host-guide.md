@@ -6,8 +6,16 @@ HVE Core skills are written for GitHub Copilot. In this session, read their host
 |---|---|
 | `ask_user`, `vscode_askQuestions`, the host's question tool | `AskUserQuestion` |
 | `task` tool, `general-purpose` subagent | `Agent` tool, `subagent_type: "general-purpose"` |
-| A named agent, such as `Security Framework Assessor` | `Agent` tool with its lower-kebab-case name: `hve-core:security-framework-assessor` |
-| `reasoning_effort`, `context_tier` | Leave out; pass `model` only when the user asks for one |
+| Security Framework Assessor | `Agent` tool, `hve-core:security-assessor` |
+| Security Finding Verifier | `Agent` tool, `hve-core:security-verifier` |
+| Privacy Control Assessor | `Agent` tool, `hve-core:privacy-control-assessor` |
+| RAI Governance Assessor | `Agent` tool, `hve-core:rai-governance-assessor` |
+| CVE Reachability Assessor | `Agent` tool, `hve-core:cve-reachability-assessor` |
+| Investigation Evidence Collector | `Agent` tool, `hve-core:evidence-collector` |
+| Engagement Report Outlook Drafter | `Agent` tool, `hve-core:outlook-drafter` |
+| `reasoning_effort` | The `Agent` tool's `effort` |
+| `model` for a subagent | The `Agent` tool's `model`, when the skill, the canvas, or the user chooses one |
+| `context_tier` | Leave out |
 | `skill("rpi")`, `/rpi` | `Skill` tool, `hve-core:rpi`; the user types `/hve-core:rpi` |
 | `list_canvas_capabilities`, `open_canvas`, `invoke_canvas_action` | The tools of the same name on this plugin's `canvas` MCP server. An action such as `take_feedback` runs through `invoke_canvas_action` |
 | `send_session_message`, a new app session | The desktop app's session tools (`SendMessage`, `start_session`), when present |
@@ -22,3 +30,7 @@ This host offers `hve-core-rpi-workflow`, `hve-core-code-review`, and `hve-core-
 ## Files
 
 Keep `.copilot-tracking/` and its layout exactly as the skills define them, so work can move between Copilot and Claude Code. When a skill saves lasting preferences to `AGENTS.md`, that file stays the target; tell the user if this project's `CLAUDE.md` does not import it.
+
+## Rules
+
+Each rule arrives when you first read or change a file it applies to. Before you create such a file, or when you read one through `Bash`, read its rule first:

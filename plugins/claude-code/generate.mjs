@@ -17,9 +17,8 @@ const readJson = (file) => JSON.parse(fs.readFileSync(path.join(REPO, file), 'ut
 const listOf = (frontmatter, key) => (new RegExp(`^${key}:\\n((?:  - .+\\n?)+)`, 'm').exec(frontmatter)?.[1] ?? '')
     .split('\n').map((line) => line.replace(/^  - /, '').trim()).filter(Boolean);
 
-export const agentSlug = (name) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-
-export function convertAgent(source) {
+/** `id` is the source file's stem: the skills name agents that way, as `<plugin>:<id>`. */
+export function convertAgent(source, id) {
     const [, frontmatter, body] = /^---\n([\s\S]*?)\n---\n([\s\S]*)$/.exec(source.replace(/\r\n/g, '\n'));
     const field = (key) => new RegExp(`^${key}: (.+)$`, 'm').exec(frontmatter)[1];
     const tools = listOf(frontmatter, 'tools').flatMap((tool) => {
@@ -31,11 +30,7 @@ export function convertAgent(source) {
     });
     if (!tools.length) throw new Error(`${field('name')} lists no tools, so it would get all of them`);
     const skills = listOf(frontmatter, 'skills');
-    const slug = agentSlug(field('name'));
-    return {
-        slug,
-        text: `---\nname: ${slug}\ndescription: ${field('description')}\ntools: ${tools.join(', ')}\n${skills.length ? `skills:\n${skills.map((skill) => `  - ${skill}\n`).join('')}` : ''}---\n${body}`,
-    };
+    return `---\nname: ${id}\ndescription: ${field('description')}\ntools: ${tools.join(', ')}\n${skills.length ? `skills:\n${skills.map((skill) => `  - ${skill}\n`).join('')}` : ''}---\n${body}`;
 }
 
 export function generate() {
@@ -44,9 +39,9 @@ export function generate() {
     const { name, description, version, author, homepage, license, keywords } = all;
     const files = {};
     const agents = all.agents.map((file) => {
-        const { slug, text } = convertAgent(fs.readFileSync(path.join(REPO, file), 'utf8'));
-        files[`plugins/claude-code/agents/${slug}.md`] = text;
-        return `./claude-code/agents/${slug}.md`;
+        const id = path.basename(file, '.agent.md');
+        files[`plugins/claude-code/agents/${id}.md`] = convertAgent(fs.readFileSync(path.join(REPO, file), 'utf8'), id);
+        return `./claude-code/agents/${id}.md`;
     });
     const repository = 'https://github.com/JankowskiSoftware/hve-core-for-claude';
     files['plugins/.claude-plugin/plugin.json'] = json({

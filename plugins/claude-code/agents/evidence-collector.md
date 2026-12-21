@@ -1,5 +1,5 @@
 ---
-name: investigation-evidence-collector
+name: evidence-collector
 description: "Explicit-dispatch only (invoked by the investigation skill; do not invoke autonomously): read-only bounded log, telemetry, and artifact evidence extraction returning redacted structured observations. Complexity: low to medium (use fast family model, low or medium reasoning, and long_context only for large log bundles)."
 tools: Read, Grep, Glob
 ---

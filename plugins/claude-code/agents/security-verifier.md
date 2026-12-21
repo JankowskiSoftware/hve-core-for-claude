@@ -1,5 +1,5 @@
 ---
-name: security-finding-verifier
+name: security-verifier
 description: "Explicit-dispatch only (invoked by the security, responsible-ai, or supply-chain skill; do not invoke autonomously): independent fresh-context read-only verification of candidate findings against repository controls and call paths to confirm, downgrade, or clear each item. Complexity: high (prefer flagship family model, high or xhigh reasoning, and long_context for cross-file mitigation tracing)."
 tools: Read, Grep, Glob, Skill
 ---

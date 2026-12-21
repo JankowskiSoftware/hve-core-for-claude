@@ -11,14 +11,20 @@ claude plugin install hve-core@hve-core
 
 Start a new session, then type `/hve-core:rpi`. The canvases need Node.js 22.15 or later on your `PATH`. `hve-experimentation@hve-core` is the opt-in package, as it is for Copilot.
 
+In a permission mode that asks, Claude Code asks before it reads the skills' reference files, because they are outside your project; Copilot does not ask. To allow those reads, add this rule to `permissions.allow` in `~/.claude/settings.json`:
+
+```json
+"Read(~/.claude/plugins/cache/hve-core/**)"
+```
+
 ## How Each Part Maps
 
 | Copilot              | Claude Code                                                                                                                                     |
 |----------------------|-------------------------------------------------------------------------------------------------------------------------------------------------|
 | Skills               | The same files, named `/hve-core:<skill>`                                                                                                       |
 | Custom agents        | Subagents generated into `agents/`, with the same read-only tools                                                                               |
-| Rules with `applyTo` | `hooks/context.mjs` adds a rule when Claude first reads or changes a matching file                                                              |
-| Tool names in skills | `host-guide.md`, added at session start                                                                                                         |
+| Rules with `applyTo` | `hooks/context.mjs` lists the rules at start, and adds one when Claude first reads or changes a matching file                                                             |
+| Tool names in skills | `host-guide.md`, added when a session or subagent starts                                                                                                         |
 | Canvas extensions    | `canvas/host.mjs`, an MCP server that runs the unchanged extensions; the page opens in the Browser pane                                         |
 | Copilot sessions     | `canvas/sessions.mjs` mirrors recent Claude Code transcripts into the layout the canvases read, in a private temporary folder removed at exit   |
 | Send from a canvas   | `hooks/register.ts` submits the message to the session as a prompt                                                                              |

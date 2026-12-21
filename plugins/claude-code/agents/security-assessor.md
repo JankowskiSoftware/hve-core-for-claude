@@ -1,5 +1,5 @@
 ---
-name: security-framework-assessor
+name: security-assessor
 description: "Explicit-dispatch only (invoked by the security or code-review skill; do not invoke autonomously): read-only defensive security checklist evaluation for one assigned framework against source, diff, or design plans. Complexity: medium to high (use medium reasoning for single-checklist diff scans; high reasoning with long_context for full-repo audits)."
 tools: Read, Grep, Glob, Skill
 skills:

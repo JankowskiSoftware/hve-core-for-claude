@@ -42,13 +42,13 @@
     "./trust-and-safety/skills/supply-chain"
   ],
   "agents": [
-    "./claude-code/agents/investigation-evidence-collector.md",
-    "./claude-code/agents/engagement-report-outlook-drafter.md",
+    "./claude-code/agents/evidence-collector.md",
+    "./claude-code/agents/outlook-drafter.md",
     "./claude-code/agents/cve-reachability-assessor.md",
     "./claude-code/agents/privacy-control-assessor.md",
     "./claude-code/agents/rai-governance-assessor.md",
-    "./claude-code/agents/security-framework-assessor.md",
-    "./claude-code/agents/security-finding-verifier.md"
+    "./claude-code/agents/security-assessor.md",
+    "./claude-code/agents/security-verifier.md"
   ],
   "hooks": "./claude-code/hooks/hooks.json",
   "mcpServers": {

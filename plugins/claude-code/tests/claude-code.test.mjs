@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { createOutbox, outboxFolder } from '../canvas/outbox.mjs';
 import { createSessionMirror } from '../canvas/sessions.mjs';
 import { convertAgent, generate } from '../generate.mjs';
-import { contextOf, loadRules, rulesFor } from '../hooks/context.mjs';
+import { contextOf, guide, loadRules, rulesFor, run as runHook } from '../hooks/context.mjs';
 import { SessionCatalog } from '../../base/extensions/session-log/lib/sessions.mjs';
 
 const REPO = fileURLToPath(new URL('../../../', import.meta.url));
@@ -85,10 +85,22 @@ test('rules apply by applyTo, also inside dot folders, and stay under the contex
     assert.match(context, /Read .+copilot-tracking\.instructions\.md/);
 });
 
+test('a rule arrives once for each agent, from any working directory, and again after a restart', () => {
+    const options = { data: path.join(temp, 'hook-data'), project: temp };
+    const event = (name, more) => ({ hook_event_name: name, session_id: 's', cwd: path.join(temp, 'sub'), ...more });
+    const read = event('PreToolUse', { tool_input: { file_path: path.join(temp, '.copilot-tracking/plans/a.md') } });
+    assert.match(runHook(read, options), /copilot-tracking\.instructions\.md/);
+    assert.equal(runHook(read, options), '');
+    assert.notEqual(runHook({ ...read, agent_id: 'x' }, options), '');
+    runHook(event('SessionStart'), options);
+    assert.notEqual(runHook(read, options), '');
+    assert.ok(guide(loadRules()).length < 10_000);
+});
+
 test('generated files are up to date, and an unknown agent tool is refused', () => {
     for (const [file, text] of Object.entries(generate())) assert.equal(fs.readFileSync(path.join(REPO, file), 'utf8'), text, file);
     const agent = (tools) => `---\nname: Some Agent\ndescription: "d"\n${tools}---\nbody`;
-    assert.match(convertAgent(agent('tools:\n  - read\n  - Srv/Do\n')).text, /^tools: Read, mcp__Srv__Do$/m);
+    assert.match(convertAgent(agent('tools:\n  - read\n  - Srv/Do\n'), 'a'), /^tools: Read, mcp__Srv__Do$/m);
     assert.throws(() => convertAgent(agent('tools:\n  - execute\n')), /No Claude Code tool/);
     assert.throws(() => convertAgent(agent('')), /lists no tools/);
 });

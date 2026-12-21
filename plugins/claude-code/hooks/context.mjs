@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: MIT
 
 /**
- * Gives Claude the context Copilot loads by itself: at session start, how Copilot's tool names map to
- * Claude Code's; before a file is read or changed, the plugin rules whose `applyTo` matches it, once
- * for each agent and again after the conversation is cleared or compacted.
+ * Gives Claude the context Copilot loads by itself: when a session or subagent starts, how Copilot's
+ * tool names map to Claude Code's and which rules exist; when a file is read or changed, the rules
+ * whose `applyTo` matches it, once for each agent and again after a clear or compaction.
  */
 
 import fs from 'node:fs';
@@ -40,23 +40,33 @@ export function contextOf(rules) {
     }).join('\n\n');
 }
 
-function run(event) {
-    const seenFile = path.join(process.env.CLAUDE_PLUGIN_DATA, 'rules', `${event.session_id}.json`);
-    if (event.hook_event_name === 'SessionStart') {
-        fs.rmSync(seenFile, { force: true });
-        return fs.readFileSync(new URL('../host-guide.md', import.meta.url), 'utf8').trim();
+/** The hook's text for a new file arrives with the first write, so the guide names the rules up front. */
+export function guide(rules) {
+    const list = rules.map(({ file, applyTo }) => `* \`${applyTo.join(', ')}\`: ${file}`).join('\n');
+    return `${fs.readFileSync(new URL('../host-guide.md', import.meta.url), 'utf8').trim()}\n\n${list}`;
+}
+
+/** Creating the marker is atomic, so hooks that run in parallel do not lose each other's record. */
+function isFirst(folder, name) {
+    try {
+        fs.writeFileSync(path.join(folder, name), '', { flag: 'wx' });
+        return true;
+    } catch (error) {
+        if (error.code === 'EEXIST') return false;
+        throw error;
     }
+}
+
+export function run(event, { data = process.env.CLAUDE_PLUGIN_DATA, project = process.env.CLAUDE_PROJECT_DIR } = {}) {
+    const seen = path.join(data, 'rules', event.session_id);
+    if (event.hook_event_name === 'SessionStart') fs.rmSync(seen, { recursive: true, force: true });
+    if (event.hook_event_name !== 'PreToolUse') return guide(loadRules());
     const target = event.tool_input?.file_path;
     if (!target) return '';
-    const relative = path.relative(event.cwd, target).split(path.sep).join('/');
-    const agent = event.agent_id ?? 'main';
-    const seen = fs.existsSync(seenFile) ? JSON.parse(fs.readFileSync(seenFile, 'utf8')) : {};
-    const fresh = rulesFor(loadRules(), relative).filter(({ file }) => !seen[agent]?.includes(path.basename(file)));
-    if (!fresh.length) return '';
-    seen[agent] = [...(seen[agent] ?? []), ...fresh.map(({ file }) => path.basename(file))];
-    fs.mkdirSync(path.dirname(seenFile), { recursive: true });
-    fs.writeFileSync(seenFile, JSON.stringify(seen));
-    return contextOf(fresh);
+    const relative = path.relative(project ?? event.cwd, target).split(path.sep).join('/');
+    const folder = path.join(seen, event.agent_id ?? 'main');
+    fs.mkdirSync(folder, { recursive: true });
+    return contextOf(rulesFor(loadRules(), relative).filter(({ file }) => isFirst(folder, path.basename(file))));
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
