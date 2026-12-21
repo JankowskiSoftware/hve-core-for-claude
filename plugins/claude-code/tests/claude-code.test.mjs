@@ -11,10 +11,13 @@ import { fileURLToPath } from 'node:url';
 
 import { createOutbox, outboxFolder } from '../canvas/outbox.mjs';
 import { createSessionMirror } from '../canvas/sessions.mjs';
+import { nameHost } from '../canvas/wording.mjs';
 import { convertAgent, generate } from '../generate.mjs';
 import { contextOf, guide, loadRules, rulesFor, run as runHook } from '../hooks/context.mjs';
 import { SessionCatalog } from '../../base/extensions/session-log/lib/sessions.mjs';
 
+/** "Copilot" as a word, unless it names a product a recorded session came from. */
+const HOST_NAMED_COPILOT = /(?<!GitHub )\bCopilot\b(?! (?:CLI|harness))/;
 const REPO = fileURLToPath(new URL('../../../', import.meta.url));
 const SESSION = '11111111-2222-4333-8444-555555555555';
 const temp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'hve-claude-test-')));
@@ -110,6 +113,11 @@ test('generated files are up to date, and an unknown agent tool is refused', () 
     assert.throws(() => convertAgent(agent('')), /lists no tools/);
 });
 
+test('only the running host is renamed', () => {
+    assert.equal(nameHost('No Copilot session ${id}; Copilot is busy'), 'No Claude Code session ${id}; Claude Code is busy');
+    for (const kept of ['GitHub Copilot app', 'Copilot CLI', 'VS Code (Copilot harness)', 'isCopilotSessionId(id)']) assert.equal(nameHost(kept), kept);
+});
+
 test('the host offers the canvases and opens them', async (t) => {
     writeTranscript(temp);
     const data = path.join(temp, 'data');
@@ -140,6 +148,16 @@ test('the host offers the canvases and opens them', async (t) => {
     for (const { canvasId } of canvases) {
         const { url } = await call('open_canvas', { canvasId, input: {} });
         assert.equal((await fetch(url)).status, 200, canvasId);
+        const ui = path.join(REPO, 'plugins/base/extensions', canvasId.replace('hve-core-', ''), 'ui');
+        for (const file of fs.readdirSync(ui).filter((name) => name.endsWith('.mjs'))) {
+            const served = (await Promise.all([`/${file}`, `/ui/${file}`].map(async (route) => {
+                const response = await fetch(new URL(route + new URL(url).search, url));
+                return response.ok ? response.text() : '';
+            }))).join('');
+            assert.ok(served, `${canvasId} serves ${file}`);
+            assert.doesNotMatch(served, HOST_NAMED_COPILOT, file);
+        }
+        assert.doesNotMatch(JSON.stringify(await call('list_canvas_capabilities', { canvasId })), HOST_NAMED_COPILOT, canvasId);
         const actionName = canvasId === 'hve-core-session-log' ? 'get_session_summary' : 'get_state';
         const state = await call('invoke_canvas_action', { instanceId: canvasId, actionName, input: {} });
         if (canvasId === 'hve-core-session-log') assert.match(JSON.stringify(state), /Fix the bug/);

@@ -17,6 +17,7 @@ import { fileURLToPath } from 'node:url';
 import { createOutbox, outboxFolder } from './outbox.mjs';
 import { canvases, session } from './sdk.mjs';
 import { createSessionMirror } from './sessions.mjs';
+import { nameHost, nameHostInScripts } from './wording.mjs';
 
 const CURRENT_REFRESH_MS = 1000;
 const RECENT_REFRESH_MS = 30_000;
@@ -103,7 +104,12 @@ registerHooks({
     resolve: (specifier, context, next) => (specifier === '@github/copilot-sdk/extension'
         ? { url: SDK_URL, shortCircuit: true }
         : next(specifier, context)),
+    load: (url, context, next) => {
+        const loaded = next(url, context);
+        return url.startsWith(EXTENSIONS.href) && loaded.source ? { ...loaded, source: nameHost(loaded.source.toString()) } : loaded;
+    },
 });
+nameHostInScripts();
 for (const folder of fs.readdirSync(fileURLToPath(EXTENSIONS))) {
     const entry = new URL(`${folder}/extension.mjs`, EXTENSIONS);
     if (!fs.existsSync(entry)) continue;

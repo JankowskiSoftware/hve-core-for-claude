@@ -21,15 +21,16 @@ If you added the marketplace from a local clone, name that clone's `plugins` fol
 
 ## How Each Part Maps
 
-| Copilot              | Claude Code                                                                                                                                     |
-|----------------------|-------------------------------------------------------------------------------------------------------------------------------------------------|
-| Skills               | The same files, named `/hve-core:<skill>`                                                                                                       |
-| Custom agents        | Subagents generated into `agents/`, with the same read-only tools                                                                               |
-| Rules with `applyTo` | `hooks/context.mjs` lists the rules at start, and adds one when Claude first reads or changes a matching file                                                             |
-| Tool names in skills | `host-guide.md`, added when a session or subagent starts                                                                                                         |
-| Canvas extensions    | `canvas/host.mjs`, an MCP server that runs the unchanged extensions; the page opens in the Browser pane                                         |
-| Copilot sessions     | `canvas/sessions.mjs` mirrors recent Claude Code transcripts into the layout the canvases read, in a private temporary folder removed at exit   |
-| Send from a canvas   | `hooks/register.ts` submits the message to the session as a prompt                                                                              |
+| Copilot              | Claude Code                                                                                                                                   |
+|----------------------|-----------------------------------------------------------------------------------------------------------------------------------------------|
+| Skills               | The same files, named `/hve-core:<skill>`                                                                                                     |
+| Custom agents        | Subagents generated into `agents/`, with the same read-only tools                                                                             |
+| Rules with `applyTo` | `hooks/context.mjs` lists the rules at start, and adds one when Claude first reads or changes a matching file                                 |
+| Tool names in skills | `host-guide.md`, added when a session or subagent starts                                                                                      |
+| Canvas extensions    | `canvas/host.mjs`, an MCP server that runs the unchanged extensions; the page opens in the Browser pane                                       |
+| Copilot sessions     | `canvas/sessions.mjs` mirrors recent Claude Code transcripts into the layout the canvases read, in a private temporary folder removed at exit |
+| Host name            | `canvas/wording.mjs` changes "Copilot" to "Claude Code" where a canvas names the host                                                         |
+| Send from a canvas   | `hooks/register.ts` submits the message to the session as a prompt                                                                            |
 
 `.copilot-tracking/` is the same in both hosts, so an RPI task started in one can continue in the other.
 
@@ -38,7 +39,6 @@ If you added the marketplace from a local clone, name that clone's `plugins` fol
 * Claude opens a canvas in the Browser pane with a tool call; an extension cannot open the pane itself.
 * A message sent from a canvas shows its full text in the chat, under the plugin's name.
 * The Session Log shows what Claude Code records. Live tool and agent definitions have no Claude Code source, so those panels say they are unavailable.
-* The canvas pages still say "Copilot" in a few places.
 * `hve-setup` still describes installing for Copilot.
 
 ## Maintain
