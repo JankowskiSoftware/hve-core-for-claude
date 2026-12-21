@@ -1,0 +1,156 @@
+// SPDX-License-Identifier: MIT
+
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { createInterface } from 'node:readline';
+import { after, test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+
+import { createOutbox, outboxFolder } from '../canvas/outbox.mjs';
+import { createSessionMirror } from '../canvas/sessions.mjs';
+import { convertAgent, generate } from '../generate.mjs';
+import { contextOf, loadRules, rulesFor } from '../hooks/context.mjs';
+import { SessionCatalog } from '../../base/extensions/session-log/lib/sessions.mjs';
+
+const REPO = fileURLToPath(new URL('../../../', import.meta.url));
+const SESSION = '11111111-2222-4333-8444-555555555555';
+const temp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'hve-claude-test-')));
+after(() => fs.rmSync(temp, { recursive: true, force: true }));
+
+const at = (second) => `2026-01-01T00:00:${String(second).padStart(2, '0')}.000Z`;
+const lines = (records) => records.map((record) => `${JSON.stringify(record)}\n`).join('');
+const assistant = (second, id, block, stop = 'tool_use') => ({
+    type: 'assistant', uuid: `a${second}`, timestamp: at(second),
+    message: { id, model: 'claude-test', stop_reason: stop, content: [block], usage: { input_tokens: 1, cache_read_input_tokens: 10, output_tokens: 5 } },
+});
+
+function writeTranscript(cwd) {
+    const project = path.join(temp, 'config', 'projects', 'p');
+    const file = path.join(project, `${SESSION}.jsonl`);
+    fs.mkdirSync(path.join(project, SESSION, 'subagents'), { recursive: true });
+    fs.writeFileSync(file, lines([
+        { type: 'user', uuid: 'u1', timestamp: at(1), cwd, gitBranch: 'main', message: { content: 'Fix the bug' } },
+        assistant(2, 'm1', { type: 'text', text: 'Looking.' }),
+        assistant(3, 'm1', { type: 'tool_use', id: 't1', name: 'Agent', input: { prompt: 'x' } }),
+        { type: 'user', uuid: 'u2', timestamp: at(4), message: { content: [{ type: 'tool_result', tool_use_id: 't1', content: 'done' }] } },
+        assistant(5, 'm2', { type: 'text', text: 'Fixed.' }, 'end_turn'),
+        { type: 'ai-title', aiTitle: 'Fix the bug: "quoted"' },
+    ]));
+    fs.writeFileSync(path.join(project, SESSION, 'subagents', 'agent-abc.jsonl'), lines([{ type: 'user', uuid: 's1', timestamp: at(3), message: { content: 'x' } }]));
+    fs.writeFileSync(path.join(project, SESSION, 'subagents', 'agent-abc.meta.json'), JSON.stringify({ agentType: 'Explore', toolUseId: 't1', finished: true }));
+    return file;
+}
+
+test('mirrors a transcript as Copilot events, and appends only what is new', async () => {
+    const file = writeTranscript(temp);
+    const root = path.join(temp, 'mirror');
+    const mirror = createSessionMirror({ root, projects: path.join(temp, 'config', 'projects') });
+    await mirror.refresh(SESSION);
+    const read = () => fs.readFileSync(path.join(root, SESSION, 'events.jsonl'), 'utf8').trim().split('\n').map((line) => JSON.parse(line));
+    const events = read();
+    assert.deepEqual(events.filter((event) => !event.agentId).map((event) => event.type), [
+        'session.start', 'user.message',
+        'session.model_change', 'assistant.turn_start', 'assistant.message', 'tool.execution_start', 'tool.execution_complete',
+        'session.usage_record', 'assistant.turn_end', 'assistant.turn_start', 'assistant.message', 'session.usage_record', 'assistant.turn_end',
+    ]);
+    assert.equal(events.find((event) => event.type === 'session.usage_record').data.usage.inputTokens, 11);
+    assert.deepEqual(events.filter((event) => event.agentId).map((event) => event.type), ['subagent.started', 'user.message', 'subagent.completed']);
+    const record = await new SessionCatalog(root).get(SESSION);
+    assert.equal(record.title, 'Fix the bug: "quoted"');
+    assert.equal(record.summary, 'Fix the bug');
+
+    await mirror.refresh(SESSION);
+    assert.equal(read().length, events.length);
+    // A half-written line waits for its end.
+    const next = JSON.stringify({ type: 'user', uuid: 'u3', timestamp: at(6), message: { content: 'Thanks ż' } });
+    fs.appendFileSync(file, next.slice(0, 40));
+    await mirror.refresh(SESSION);
+    assert.equal(read().length, events.length);
+    fs.appendFileSync(file, `${next.slice(40)}\n`);
+    await mirror.refresh(SESSION);
+    assert.equal(read().at(-1).data.content, 'Thanks ż');
+});
+
+test('rules apply by applyTo, also inside dot folders, and stay under the context limit', () => {
+    const rules = loadRules();
+    const names = (file) => rulesFor(rules, file).map((rule) => path.basename(rule.file, '.instructions.md'));
+    assert.deepEqual(names('src/app.ts'), []);
+    assert.deepEqual(names('docs/a.md'), ['markdown', 'writing-style']);
+    assert.deepEqual(names('.copilot-tracking/plans/2026-01-01/x-plan.md'), ['copilot-tracking-location', 'copilot-tracking', 'markdown', 'writing-style']);
+    const context = contextOf(rulesFor(rules, '.copilot-tracking/plans/2026-01-01/x-plan.md'));
+    assert.ok(context.length < 10_000);
+    assert.match(context, /Read .+copilot-tracking\.instructions\.md/);
+});
+
+test('generated files are up to date, and an unknown agent tool is refused', () => {
+    for (const [file, text] of Object.entries(generate())) assert.equal(fs.readFileSync(path.join(REPO, file), 'utf8'), text, file);
+    const agent = (tools) => `---\nname: Some Agent\ndescription: "d"\n${tools}---\nbody`;
+    assert.match(convertAgent(agent('tools:\n  - read\n  - Srv/Do\n')).text, /^tools: Read, mcp__Srv__Do$/m);
+    assert.throws(() => convertAgent(agent('tools:\n  - execute\n')), /No Claude Code tool/);
+    assert.throws(() => convertAgent(agent('')), /lists no tools/);
+});
+
+test('the host offers the canvases and opens them', async (t) => {
+    writeTranscript(temp);
+    const data = path.join(temp, 'data');
+    const host = spawn('node', [fileURLToPath(new URL('../canvas/host.mjs', import.meta.url))], {
+        env: { ...process.env, CLAUDE_PLUGIN_DATA: data, CLAUDE_PROJECT_DIR: temp, CLAUDE_CONFIG_DIR: path.join(temp, 'config'), CLAUDE_CODE_SESSION_ID: SESSION },
+        stdio: ['pipe', 'pipe', 'inherit'],
+    });
+    t.after(() => host.kill());
+    const waiting = new Map();
+    createInterface({ input: host.stdout }).on('line', (line) => {
+        const { id, result } = JSON.parse(line);
+        waiting.get(id)(result);
+    });
+    let ids = 0;
+    const request = (method, params) => new Promise((resolve) => {
+        waiting.set(++ids, resolve);
+        host.stdin.write(`${JSON.stringify({ jsonrpc: '2.0', id: ids, method, params })}\n`);
+    });
+    const call = async (name, input) => {
+        const result = await request('tools/call', { name, arguments: input });
+        assert.ok(!result.isError, result.content[0].text);
+        return JSON.parse(result.content[0].text);
+    };
+    await request('initialize', { protocolVersion: '2025-06-18' });
+    const { canvases } = await call('list_canvas_capabilities', {});
+    assert.deepEqual(canvases.map((canvas) => canvas.canvasId).sort(), ['hve-core-code-review', 'hve-core-rpi-workflow', 'hve-core-session-log']);
+
+    for (const { canvasId } of canvases) {
+        const { url } = await call('open_canvas', { canvasId, input: {} });
+        assert.equal((await fetch(url)).status, 200, canvasId);
+        const actionName = canvasId === 'hve-core-session-log' ? 'get_session_summary' : 'get_state';
+        const state = await call('invoke_canvas_action', { instanceId: canvasId, actionName, input: {} });
+        if (canvasId === 'hve-core-session-log') assert.match(JSON.stringify(state), /Fix the bug/);
+    }
+    const missing = await request('tools/call', { name: 'invoke_canvas_action', arguments: { instanceId: 'none', actionName: 'get_state' } });
+    assert.match(missing.content[0].text, /^canvas_not_open/);
+});
+
+test('a canvas message reaches the watcher once and reports its delivery; with no watcher it is refused', async (t) => {
+    const data = path.join(temp, 'outbox-data');
+    const script = fileURLToPath(new URL('../canvas/outbox.mjs', import.meta.url));
+    const run = (...args) => spawn('node', [script, ...args], { env: { ...process.env, CLAUDE_PLUGIN_DATA: data, CLAUDE_CODE_SESSION_ID: SESSION } });
+    const exit = (child) => new Promise((resolve) => child.on('exit', resolve));
+    await exit(run('session'));
+    const outbox = createOutbox(outboxFolder(data, process.pid));
+    assert.equal(outbox.sessionId(), SESSION);
+    assert.throws(() => outbox.send({ prompt: 'x' }, () => {}), /not taking messages/);
+
+    const watcher = run('watch');
+    t.after(() => watcher.kill());
+    const taken = new Promise((resolve) => createInterface({ input: watcher.stdout }).once('line', (line) => resolve(JSON.parse(line))));
+    while (!fs.existsSync(path.join(outboxFolder(data, process.pid), 'watcher'))) await new Promise((resolve) => setTimeout(resolve, 20));
+    const keepAlive = setInterval(() => {}, 1000);
+    t.after(() => clearInterval(keepAlive));
+    let sent;
+    const done = new Promise((resolve) => { sent = outbox.send({ prompt: 'two\nlines', mode: 'immediate' }, resolve); });
+    const message = await taken;
+    assert.deepEqual(message, { id: sent, prompt: 'two\nlines', mode: 'immediate' });
+    await exit(run('done', sent, JSON.stringify({ delivery: 'steering' })));
+    assert.deepEqual(await done, { messageId: sent, delivery: 'steering' });
+});
