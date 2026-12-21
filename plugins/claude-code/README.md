@@ -17,6 +17,8 @@ In a permission mode that asks, Claude Code asks before it reads the skills' ref
 "Read(~/.claude/plugins/cache/hve-core/**)"
 ```
 
+If you added the marketplace from a local clone, name that clone's `plugins` folder instead.
+
 ## How Each Part Maps
 
 | Copilot              | Claude Code                                                                                                                                     |
