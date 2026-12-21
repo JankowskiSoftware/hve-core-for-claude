@@ -75,6 +75,24 @@ test('mirrors a transcript as Copilot events, and appends only what is new', asy
     fs.appendFileSync(file, `${next.slice(40)}\n`);
     await mirror.refresh(SESSION);
     assert.equal(read().at(-1).data.content, 'Thanks ż');
+
+    // Neither an unreadable record nor a result repeated in an API request record adds anything.
+    const before = read().length;
+    const repeated = { type: 'api-request-blob', message: { content: [{ type: 'tool_result', tool_use_id: 't1', content: 'done' }] } };
+    fs.appendFileSync(file, `null\n${lines([repeated])}`);
+    await mirror.refresh(SESSION);
+    await mirror.refresh(SESSION);
+    assert.equal(read().length, before);
+
+    // Claude Code moves a transcript when the session changes its project folder.
+    const moved = path.join(temp, 'config', 'projects', 'moved');
+    fs.mkdirSync(moved);
+    fs.renameSync(file, path.join(moved, path.basename(file)));
+    fs.appendFileSync(path.join(moved, path.basename(file)), lines([{ type: 'user', uuid: 'u4', timestamp: at(7), message: { content: 'After the move' } }]));
+    await mirror.refresh(SESSION);
+    assert.equal(read().at(-1).data.content, 'After the move');
+    assert.equal(read().filter((event) => event.data.content === 'Fix the bug').length, 1);
+    fs.rmSync(moved, { recursive: true });
 });
 
 test('rules apply by applyTo, also inside dot folders, and stay under the context limit', () => {
@@ -141,13 +159,23 @@ test('the host offers the canvases and opens them', async (t) => {
         assert.ok(!result.isError, result.content[0].text);
         return JSON.parse(result.content[0].text);
     };
+    host.stdin.write('not JSON\n\nnull\n');
+    await request('ping', null);
     await request('initialize', { protocolVersion: '2025-06-18' });
     const { canvases } = await call('list_canvas_capabilities', {});
     assert.deepEqual(canvases.map((canvas) => canvas.canvasId).sort(), ['hve-core-code-review', 'hve-core-rpi-workflow', 'hve-core-session-log']);
 
     for (const { canvasId } of canvases) {
         const { url } = await call('open_canvas', { canvasId, input: {} });
-        assert.equal((await fetch(url)).status, 200, canvasId);
+        const page = await fetch(url);
+        assert.equal(page.status, 200, canvasId);
+        const cookie = page.headers.get('set-cookie').split(';')[0];
+        for (const route of ['/', '/api/state', '/api/sessions', '//', '/?access=%C3%A9']) {
+            assert.equal((await fetch(new URL(url).origin + route)).status, 403, `${canvasId} refuses ${route} without the key`);
+        }
+        const keyless = new URL(url);
+        keyless.searchParams.delete('access');
+        assert.equal((await fetch(keyless, { headers: { cookie } })).status, 200, `${canvasId} takes the cookie`);
         const ui = path.join(REPO, 'plugins/base/extensions', canvasId.replace('hve-core-', ''), 'ui');
         for (const file of fs.readdirSync(ui).filter((name) => name.endsWith('.mjs'))) {
             const served = (await Promise.all([`/${file}`, `/ui/${file}`].map(async (route) => {
@@ -164,6 +192,16 @@ test('the host offers the canvases and opens them', async (t) => {
     }
     const missing = await request('tools/call', { name: 'invoke_canvas_action', arguments: { instanceId: 'none', actionName: 'get_state' } });
     assert.match(missing.content[0].text, /^canvas_not_open/);
+
+    // After /clear, the host serves the new session, and the canvases stay open.
+    const cleared = SESSION.replace('1111', '9999');
+    const folder = outboxFolder(data, process.pid);
+    fs.mkdirSync(folder, { recursive: true });
+    fs.writeFileSync(path.join(folder, 'session'), cleared);
+    const isServed = () => fs.globSync(`extension-data/**/*${cleared}*`, { cwd: data }).length > 0;
+    for (let tries = 0; !isServed() && tries < 100; tries += 1) await new Promise((resolve) => setTimeout(resolve, 50));
+    assert.ok(isServed(), 'the RPI inbox serves the new session');
+    await call('invoke_canvas_action', { instanceId: 'hve-core-rpi-workflow', actionName: 'get_state', input: {} });
 });
 
 test('a canvas message reaches the watcher once and reports its delivery; with no watcher it is refused', async (t) => {
@@ -171,7 +209,7 @@ test('a canvas message reaches the watcher once and reports its delivery; with n
     const script = fileURLToPath(new URL('../canvas/outbox.mjs', import.meta.url));
     const run = (...args) => spawn('node', [script, ...args], { env: { ...process.env, CLAUDE_PLUGIN_DATA: data, CLAUDE_CODE_SESSION_ID: SESSION } });
     const exit = (child) => new Promise((resolve) => child.on('exit', resolve));
-    await exit(run('session'));
+    await exit(run('session', SESSION));
     const outbox = createOutbox(outboxFolder(data, process.pid));
     assert.equal(outbox.sessionId(), SESSION);
     assert.throws(() => outbox.send({ prompt: 'x' }, () => {}), /not taking messages/);

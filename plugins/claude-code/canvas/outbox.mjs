@@ -106,7 +106,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     fs.mkdirSync(folder, { recursive: true, mode: 0o700 });
     if (command === 'session') {
         prune(data);
-        write(path.join(folder, 'session'), process.env.CLAUDE_CODE_SESSION_ID);
+        write(path.join(folder, 'session'), id);
     } else if (command === 'done') {
         write(path.join(folder, `${id}.done`), outcome);
     } else if (command === 'watch') {

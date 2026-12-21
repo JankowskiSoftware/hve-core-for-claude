@@ -22,6 +22,7 @@ export class CanvasError extends Error {
 export const createCanvas = (definition) => definition;
 
 export async function joinSession({ canvases: joined = [] } = {}) {
-    for (const canvas of joined) canvases.set(canvas.id, canvas);
+    // An extension that joins again for a new session leaves the open canvases with its first run.
+    for (const canvas of joined) if (!canvases.has(canvas.id)) canvases.set(canvas.id, canvas);
     return session;
 }

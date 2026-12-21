@@ -97,7 +97,8 @@ export function createConverter({ sessionId, agent = null }) {
             return events;
         }
 
-        const results = Array.isArray(message?.content) ? message.content.filter((block) => block.type === 'tool_result') : [];
+        // Claude Code repeats results in its records of API requests.
+        const results = record.type === 'user' && Array.isArray(message?.content) ? message.content.filter((block) => block.type === 'tool_result') : [];
         for (const result of results) {
             const content = textOf(result.content);
             emit('tool.execution_complete', {

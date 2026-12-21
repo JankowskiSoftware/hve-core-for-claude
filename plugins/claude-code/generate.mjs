@@ -37,23 +37,24 @@ export function convertAgent(source, id) {
 export function generate() {
     const all = readJson('plugin.json');
     const experimentation = readJson('plugins/experimentation/plugin.json');
-    const { name, description, version, author, homepage, license, keywords } = all;
+    const { name, description, author, homepage, license, keywords } = all;
     const files = {};
     const agents = all.agents.map((file) => {
         const id = path.basename(file, '.agent.md');
         files[`plugins/claude-code/agents/${id}.md`] = convertAgent(fs.readFileSync(path.join(REPO, file), 'utf8'), id);
         return `./claude-code/agents/${id}.md`;
     });
+    // No version: a set one would hold updates back until upstream releases.
     const repository = 'https://github.com/JankowskiSoftware/hve-core-for-claude';
     files['plugins/.claude-plugin/plugin.json'] = json({
-        name, description, version, author, homepage, repository, license, keywords,
+        name, description, author, homepage, repository, license, keywords,
         skills: all.skills.map((skill) => `./${path.posix.relative('plugins', skill)}`),
         agents,
         hooks: './claude-code/hooks/hooks.json',
         mcpServers: { canvas: { command: 'node', args: ['${CLAUDE_PLUGIN_ROOT}/claude-code/canvas/host.mjs'] } },
     });
     files['plugins/experimentation/.claude-plugin/plugin.json'] = json({
-        name: experimentation.name, description: experimentation.description, version: experimentation.version,
+        name: experimentation.name, description: experimentation.description,
         author: experimentation.author, homepage, repository, license: experimentation.license, keywords: experimentation.keywords,
     });
     files['.claude-plugin/marketplace.json'] = json({

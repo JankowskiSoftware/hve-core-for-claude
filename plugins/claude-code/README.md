@@ -24,7 +24,7 @@ If you added the marketplace from a local clone, name that clone's `plugins` fol
 | Copilot              | Claude Code                                                                                                                                   |
 |----------------------|-----------------------------------------------------------------------------------------------------------------------------------------------|
 | Skills               | The same files, named `/hve-core:<skill>`                                                                                                     |
-| Custom agents        | Subagents generated into `agents/`, with the same read-only tools                                                                             |
+| Custom agents        | Subagents generated into `agents/`, with the same tools                                                                                       |
 | Rules with `applyTo` | `hooks/context.mjs` lists the rules at start, and adds one when Claude first reads or changes a matching file                                 |
 | Tool names in skills | `host-guide.md`, added when a session or subagent starts                                                                                      |
 | Canvas extensions    | `canvas/host.mjs`, an MCP server that runs the unchanged extensions; the page opens in the Browser pane                                       |
@@ -37,6 +37,7 @@ If you added the marketplace from a local clone, name that clone's `plugins` fol
 ## Differences From Copilot
 
 * Claude opens a canvas in the Browser pane with a tool call; an extension cannot open the pane itself.
+* A canvas page opens only from the URL Claude gets for it, or in a browser that opened that URL. That URL is in the transcript, so anyone who can read your transcripts can use it.
 * A message sent from a canvas shows its full text in the chat, under the plugin's name.
 * The Session Log shows what Claude Code records. Live tool and agent definitions have no Claude Code source, so those panels say they are unavailable.
 * `hve-setup` still describes installing for Copilot.

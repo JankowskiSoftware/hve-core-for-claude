@@ -22,10 +22,12 @@ async function readAdded(file, state, onLine) {
             const { bytesRead } = await handle.read(chunk, 0, CHUNK_BYTES, state.offset + rest.length);
             if (!bytesRead) return;
             const data = Buffer.concat([rest, chunk.subarray(0, bytesRead)]);
-            const end = data.lastIndexOf(NEWLINE) + 1;
-            for (const line of data.subarray(0, end).toString('utf8').split('\n')) if (line) await onLine(line);
-            state.offset += end;
-            rest = data.subarray(end);
+            let start = 0;
+            for (let end; (end = data.indexOf(NEWLINE, start)) !== -1; start = end + 1) {
+                await onLine(data.subarray(start, end).toString('utf8'));
+                state.offset += end + 1 - start;
+            }
+            rest = data.subarray(start);
         }
     } finally {
         await handle.close();
@@ -69,6 +71,7 @@ export function createSessionMirror({ root, projects = claudeProjects(), limit =
                 source = sourceOf(path.join(folder, name), { id, type: meta.agentType, description: meta.description, toolUseId: meta.toolUseId, model: meta.model }, entry.id);
                 entry.agents.set(id, source);
             }
+            source.file = path.join(folder, name);
             source.finished = meta.finished === true;
         }
     }
@@ -78,6 +81,8 @@ export function createSessionMirror({ root, projects = claudeProjects(), limit =
         if (!entry) {
             entry = { id, file, main: sourceOf(file, null, id), agents: new Map(), meta: {}, yaml: null };
             mirrored.set(id, entry);
+        } else if (entry.file !== file && !await fs.stat(entry.file).catch(() => null)) {
+            entry.file = entry.main.file = file; // Claude Code moved the transcript.
         }
         const folder = path.join(root, id);
         await fs.mkdir(folder, { recursive: true });
@@ -87,10 +92,12 @@ export function createSessionMirror({ root, projects = claudeProjects(), limit =
             let last = null;
             await readAdded(source.file, source, async (line) => {
                 let record;
+                let added;
                 try {
                     record = JSON.parse(line);
+                    added = source.convert(record);
                 } catch {
-                    return;
+                    return; // One unreadable record must not hold back the rest.
                 }
                 if (!agentId) {
                     entry.meta.cwd ??= record.cwd;
@@ -99,7 +106,6 @@ export function createSessionMirror({ root, projects = claudeProjects(), limit =
                     entry.meta.name = record.customTitle ?? record.aiTitle ?? entry.meta.name;
                 }
                 last = record.timestamp ?? last;
-                const added = source.convert(record);
                 // The canvases title a session by its summary until it has a name.
                 if (!agentId) entry.meta.summary ??= added.find((event) => event.type === 'user.message')?.data.content.trim().split('\n')[0].slice(0, 200);
                 if (added.length) await fs.appendFile(events, added.map((event) => `${JSON.stringify(event)}\n`).join(''));
@@ -134,8 +140,9 @@ export function createSessionMirror({ root, projects = claudeProjects(), limit =
             while (running) await running;
             running = (async () => {
                 const known = sessionId && mirrored.get(sessionId);
-                const targets = known
-                    ? [{ id: known.id, file: known.file, mtimeMs: (await fs.stat(known.file)).mtimeMs }]
+                const stat = known && await fs.stat(known.file).catch(() => null);
+                const targets = stat
+                    ? [{ id: known.id, file: known.file, mtimeMs: stat.mtimeMs }]
                     : (await transcripts()).filter((item, index) => (sessionId ? item.id === sessionId : index < limit));
                 for (const target of targets) {
                     await sync(target).catch((error) => log(`Could not mirror session ${target.id}: ${error.message}`));

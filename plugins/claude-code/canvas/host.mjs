@@ -14,6 +14,7 @@ import path from 'node:path';
 import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
 
+import { requireKey, withKey } from './access.mjs';
 import { createOutbox, outboxFolder } from './outbox.mjs';
 import { canvases, session } from './sdk.mjs';
 import { createSessionMirror } from './sessions.mjs';
@@ -71,7 +72,7 @@ async function openCanvas({ canvasId, instanceId = canvasId, input }) {
     await startMirror();
     const context = contextOf(canvasId, instanceId, input);
     const { url, title, status } = await canvas.open(context);
-    const instance = { canvasId, instanceId, extensionId: context.extensionId, title, url, status };
+    const instance = { canvasId, instanceId, extensionId: context.extensionId, title, url: withKey(url), status };
     open.set(instanceId, instance);
     return instance;
 }
@@ -110,11 +111,21 @@ registerHooks({
     },
 });
 nameHostInScripts();
-for (const folder of fs.readdirSync(fileURLToPath(EXTENSIONS))) {
-    const entry = new URL(`${folder}/extension.mjs`, EXTENSIONS);
-    if (!fs.existsSync(entry)) continue;
-    await import(entry.href).catch((error) => log(`Canvas extension ${folder} did not load: ${error.stack}`));
+requireKey();
+/** The sessions the extensions joined. The RPI inbox serves only the session it joined, so a new one needs a new join. */
+const joinedSessions = new Set();
+async function joinCurrentSession() {
+    const id = currentSession();
+    if (joinedSessions.has(id)) return;
+    joinedSessions.add(id);
+    for (const folder of fs.readdirSync(fileURLToPath(EXTENSIONS))) {
+        const entry = new URL(`${folder}/extension.mjs?session=${id}`, EXTENSIONS);
+        if (!fs.existsSync(fileURLToPath(entry))) continue;
+        await import(entry.href).catch((error) => log(`Canvas extension ${folder} did not load: ${error.stack}`));
+    }
 }
+await joinCurrentSession();
+setInterval(() => void joinCurrentSession(), CURRENT_REFRESH_MS).unref();
 
 const text = (description) => ({ type: 'string', description });
 const tools = {
@@ -188,10 +199,16 @@ const methods = {
 
 const input = createInterface({ input: process.stdin });
 input.on('line', async (line) => {
-    const { id, method, params = {} } = JSON.parse(line);
+    let message;
+    try {
+        message = JSON.parse(line);
+    } catch {
+        return log('Skipped a line that is not JSON.');
+    }
+    const { id, method, params } = message ?? {};
     if (id === undefined) return;
     const handler = Object.hasOwn(methods, method) ? methods[method] : null;
-    const reply = handler ? { result: await handler(params) } : { error: { code: -32601, message: `Unknown method ${method}` } };
+    const reply = handler ? { result: await handler(params ?? {}) } : { error: { code: -32601, message: `Unknown method ${method}` } };
     process.stdout.write(`${JSON.stringify({ jsonrpc: '2.0', id, ...reply })}\n`);
 });
 input.on('close', () => process.exit(0));
