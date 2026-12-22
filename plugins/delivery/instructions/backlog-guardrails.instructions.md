@@ -1,6 +1,6 @@
 ---
 description: 'Require the backlog skill destination, authorization, sanitization, and review controls before a tracker-bound mutation from a backlog tracking root'
-applyTo: '**/.copilot-tracking/workitems/**, **/.copilot-tracking/github-issues/**, **/.copilot-tracking/jira-issues/**'
+applyTo: '**/.copilot-tracking/workitems/**, **/.copilot-tracking/github-issues/**, **/.copilot-tracking/gitlab-issues/**, **/.copilot-tracking/jira-issues/**'
 ---
 
 # Backlog Guardrails

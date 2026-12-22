@@ -12,7 +12,7 @@
 ## What it does
 
 <!-- BEGIN AUTO-GENERATED: overview -->
-Plan, decompose PRDs, groom issues, and execute guarded backlog work across Azure DevOps, GitHub, and Jira with autonomy tiers and sanitization. Invoke only when the user clearly asks to manage, triage, plan, decompose, groom, or update work items or issues. Do not load for general coding or local TODO lists.
+Invoke before listing, searching, reading, commenting on, creating, changing, closing, triaging, planning, decomposing, or grooming work items or issues, including a bare #123. Plan, decompose PRDs, groom issues, and execute guarded backlog work across Azure DevOps, GitHub, GitLab, and Jira with autonomy tiers and sanitization. Do not load for general coding or local TODO lists.
 <!-- END AUTO-GENERATED: overview -->
 
 ## When to use it

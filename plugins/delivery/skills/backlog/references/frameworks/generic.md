@@ -13,9 +13,9 @@ Use this lens by default, and whenever the team has no specific framework prefer
 
 ## Decomposition Approach
 
-* **Outcome to top level.** Map each major product outcome in the PRD to one top-level item (an Epic on ADO or Jira when supported; a tracking issue on GitHub).
-* **Capability to middle level.** Group related requirements that deliver a coherent capability under the top level (a Feature on ADO; a Story grouping or Epic child on Jira; a sub-issue of the tracking issue on GitHub).
-* **Deliverable to leaf level.** Express each independently valuable, testable slice as a leaf item (a User Story on ADO; a Story or Task on Jira; a sub-issue on GitHub), carrying acceptance criteria from the PRD's success criteria.
+* **Outcome to top level.** Map each major product outcome in the PRD to one top-level item (an Epic on ADO or Jira when supported; a tracking issue on GitHub; an epic or milestone on GitLab).
+* **Capability to middle level.** Group related requirements that deliver a coherent capability under the top level (a Feature on ADO; a Story grouping or Epic child on Jira; a sub-issue of the tracking issue on GitHub; an issue on GitLab).
+* **Deliverable to leaf level.** Express each independently valuable, testable slice as a leaf item (a User Story on ADO; a Story or Task on Jira; a sub-issue on GitHub; an issue or child task on GitLab), carrying acceptance criteria from the PRD's success criteria.
 * **Optional work items.** Add Tasks or Bugs only when the PRD explicitly warrants them; do not manufacture leaf items to fill a level.
 
 ## Sizing and Boundaries

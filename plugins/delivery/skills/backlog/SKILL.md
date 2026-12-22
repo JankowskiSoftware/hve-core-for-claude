@@ -1,15 +1,17 @@
 ---
 name: backlog
-description: 'Plan, decompose PRDs, groom issues, and execute guarded backlog work across Azure DevOps, GitHub, and Jira with autonomy tiers and sanitization. Invoke only when the user clearly asks to manage, triage, plan, decompose, groom, or update work items or issues. Do not load for general coding or local TODO lists.'
-argument-hint: '[mode=plan|execute|decompose|groom|jira] [platform=ado|github|jira] [action or scope]'
+description: 'Invoke before listing, searching, reading, commenting on, creating, changing, closing, triaging, planning, decomposing, or grooming work items or issues, including a bare #123. Plan, decompose PRDs, groom issues, and execute guarded backlog work across Azure DevOps, GitHub, GitLab, and Jira with autonomy tiers and sanitization. Do not load for general coding or local TODO lists.'
+argument-hint: '[mode=plan|execute|decompose|groom|jira] [platform=ado|github|gitlab|jira] [action or scope]'
 license: MIT
 user-invocable: true
-compatibility: 'Requires read/write access to the resolved tracker (Azure DevOps, GitHub, or Jira); Jira CLI requires Python 3.12+ and JIRA_BASE_URL plus JIRA_API_TOKEN or JIRA_PAT.'
+compatibility: 'Requires read/write access to the resolved tracker (Azure DevOps, GitHub, GitLab, or Jira); GitLab requires the glab CLI; Jira CLI requires Python 3.12+ and JIRA_BASE_URL plus JIRA_API_TOKEN or JIRA_PAT.'
 ---
 
 # Backlog
 
-Unified multi-platform backlog router for Azure DevOps, GitHub, and Jira. Supports read-only planning (`plan`), PRD hierarchy decomposition (`decompose`), GitHub issue grooming (`groom`), direct Jira CLI workflows (`jira`), and guarded tracker execution (`execute`).
+Unified multi-platform backlog router for Azure DevOps, GitHub, GitLab, and Jira. Supports read-only planning (`plan`), PRD hierarchy decomposition (`decompose`), GitHub issue grooming (`groom`), direct Jira CLI workflows (`jira`), and guarded tracker execution (`execute`).
+
+**A change request is never approval.** In the turn that asks for a tracker change, run no write command and dispatch no subagent: read the target, show the exact preview, and end the turn. Write only after a later user message approves that preview; the approval covers only the operations it showed. Autonomy tiers apply after that approval.
 
 ## Reference Loading Policy
 
@@ -31,19 +33,20 @@ Load ONLY the directory matching the resolved platform:
 
 * **Azure DevOps (`ado`):** `references/ado/platform.md`, `references/ado/operations.md` (`references/ado/hierarchy.md` for `decompose`, `references/ado/execute.md` for `execute`).
 * **GitHub (`github`):** `references/github/platform.md`, `references/github/operations.md` (`references/github/hierarchy.md` for `decompose`, `references/github/grooming.md` for `groom`, `references/github/community-interaction.md` for contributor comments, `references/github/execute.md` for `execute`).
+* **GitLab (`gitlab`):** `references/gitlab/platform.md`, `references/gitlab/operations.md` (`references/gitlab/hierarchy.md` for `decompose`, `references/gitlab/execute.md` for `execute`).
 * **Jira (`jira`):** `references/jira/platform.md`, `references/jira/jql-reference.md` (`references/jira/hierarchy.md` for `decompose`, `references/jira/execute.md` for `execute`).
 
 ## Platform Resolution
 
-Resolve the target tracker before any platform call, using the strongest signal in order:
+Resolve the target tracker before any platform call or platform reference load. Check the working folder for tracking roots and run `git remote -v` first, then use the strongest signal in order:
 
-1. Explicit user mention of Azure DevOps, GitHub, or Jira.
-2. Active tracking root in context: `.copilot-tracking/workitems/**` → `ado`, `.copilot-tracking/github-issues/**` → `github`, `.copilot-tracking/jira-issues/**` → `jira`.
-3. Item-key shape: `PROJ-123` → `jira`, `#NNN` → `github`, bare numeric `System.Id` → `ado`.
-4. Non-interactive readiness probe when exactly one platform is reachable (never prompts or mutates): ADO MCP tools (`ado`), GitHub MCP tools or authenticated `gh auth status` (`github`), or `JIRA_BASE_URL` + `JIRA_API_TOKEN`/`JIRA_PAT` in a terminal (`jira`).
+1. Explicit user mention of Azure DevOps, GitHub, GitLab, or Jira.
+2. Active tracking root in context: `.copilot-tracking/workitems/**` → `ado`, `.copilot-tracking/github-issues/**` → `github`, `.copilot-tracking/gitlab-issues/**` → `gitlab`, `.copilot-tracking/jira-issues/**` → `jira`.
+3. Item-key shape: `PROJ-123` → `jira`, bare numeric `System.Id` → `ado`. For `#NNN`, the git remote decides between `github` and `gitlab`; without one, load no platform reference, run no platform command, and ask.
+4. Non-interactive readiness probe when exactly one platform is reachable (never prompts or mutates): ADO MCP tools (`ado`), GitHub MCP tools or authenticated `gh auth status` (`github`), a signed-in host in `glab auth status` (`gitlab`), or `JIRA_BASE_URL` + `JIRA_API_TOKEN`/`JIRA_PAT` in a terminal (`jira`).
 5. Otherwise ask; when two platforms remain plausible, present both and ask rather than guessing.
 
-**Inferred-Platform Confirmation:** Signal 4 proves reachability, not user intent. Read-only planning may proceed on signal 4, but ANY mutating operation requires explicit user confirmation of the inferred platform and destination (`project`, `owner/repo`, or Jira project key) before the first write — regardless of autonomy tier. Record the resolved platform, access surface, destination, and readiness verdict in `planning-log.md`.
+**Inferred-Platform Confirmation:** Signal 4 proves reachability, not user intent. Read-only planning may proceed on signal 4, but ANY mutating operation requires explicit user confirmation of the inferred platform and destination (`project`, `owner/repo`, GitLab host and project path, or Jira project key) before the first write — regardless of autonomy tier. Record the resolved platform, access surface, destination, and readiness verdict in `planning-log.md`.
 
 ## Planning File Lifecycle & Conventions
 
@@ -61,7 +64,7 @@ Persist state under the platform tracking root:
 
 * **Planning types:** `discovery`, `triage`, `execution`, `prds`, `current-work`, `backlog` (GitHub grooming), `sprint`.
 * **Scope normalization:** Lowercase hyphenated slug without file extension (default `YYYY-MM-DD` for triage/execution).
-* **Reference IDs:** Internal-only per-workflow IDs (`WI001`, `IS001`, `JI001`) and temporary keys (`{{TEMP-N}}`) never leave the workflow for any tracker.
+* **Reference IDs:** Internal-only per-workflow IDs (`WI001`, `IS001`, `GL001`, `JI001`) and temporary keys (`{{TEMP-N}}`) never leave the workflow for any tracker.
 * **Similarity Assessment Framework:** Weigh summary overlap, item-type compatibility, status, label/field overlap, acceptance-criteria coverage, and hierarchy fit qualitatively into exactly one category: `Match`, `Similar`, `Distinct`, or `Uncertain`. Never resolve duplicates automatically; a one-to-many `Similar` fan-out or `Uncertain` result is a Human Review Trigger.
 * **Mode disambiguation:** `needs-triage` indicates `plan` (`triage`), and an explicit item key or single-entity phrasing scopes the request to a single-item workflow unless the request explicitly reviews a grooming digest. Apply `references/github/grooming.md` directly for interactive GitHub grooming; do not dispatch the repository-only Backlog Grooming AW worker.
 
@@ -79,7 +82,7 @@ Autonomy controls per-operation gates only. It NEVER waives Inferred-Platform Co
 
 Every mutating workflow (`execute`, approved `groom` writeback, or mutating `jira` CLI calls) must satisfy all of these gates before the first external write:
 
-1. **Confirmed single destination:** One platform and one target (`project`, `owner/repo`, or Jira project key) verified before any mutation; never span two trackers in one run.
+1. **Confirmed single destination:** One platform and one target (`project`, `owner/repo`, GitLab host and project path, or Jira project key) verified before any mutation; never span two trackers in one run.
 2. **Upstream human-review gate:** Inspect any handoff or planner artifact for unchecked human-review checkboxes (`- [ ] ...`). Any unchecked review checkbox halts execution; never mark it complete under any autonomy tier.
 3. **Dry-run preview + explicit confirmation:** Render the exact sanitized payloads and operation order (parents before children, then update, link, comment, transition/close) to `handoff-dryrun.md` or preview, and obtain explicit user confirmation before live writes. Simulated keys never enter the live `{{TEMP-N}}` mapping.
 4. **Resumable live checkpoints:** Rebuild `{{TEMP-N}}` mappings strictly from successful live Create entries in `handoff-logs.md`. Append each live operation's reference ID, action, surface, and returned key to `handoff-logs.md` before starting the next. Stop on missing keys or unresolvable placeholders.
@@ -108,7 +111,7 @@ For `mode=execute` (or approved `groom` writeback), delegate mutations to a `gen
 
 * Select `model`, `reasoning_effort`, and `context_tier` explicitly from the live options exposed by the subagent tool (preferring the latest models in the calling model's family — never hardcode static model tables).
 * Instruct the subagent to read **ONLY** `references/<active-platform>/execute.md` (plus `references/<active-platform>/platform.md` and `references/<active-platform>/operations.md`) and pass the confirmed destination, sanitized operation set, active autonomy tier, tracking directory path, dry-run flag, and any applicable content-policy rules in the dispatch prompt (subagents receive no custom instructions automatically).
-* The subagent validates destination binding (`System.TeamProject` for ADO, confirmed `owner/repo` + `gh` identity for GitHub, `fields.project.key` for Jira), enforces platform-specific guardrails (Grooming field allowlist + `Expected Updated At` freshness check, comment-before-closure, constrained `gh`/`jira.py` invocation shapes), appends checkpoints to `handoff-logs.md`, and returns a structured execution table.
+* The subagent validates destination binding (`System.TeamProject` for ADO, confirmed `owner/repo` + `gh` identity for GitHub, host, project path + `glab` identity for GitLab, `fields.project.key` for Jira), enforces platform-specific guardrails (Grooming field allowlist + `Expected Updated At` freshness check, comment-before-closure, constrained `gh`/`glab`/`jira.py` invocation shapes), appends checkpoints to `handoff-logs.md`, and returns a structured execution table.
 * If the active context lacks a compatible write surface for the resolved tracker, write `handoff.md` and stop without substituting another tracker or unapproved shell command.
 
 ## Bundled Scripts & Security Posture

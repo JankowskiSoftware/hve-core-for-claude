@@ -1,12 +1,12 @@
 # Backlog Guardrails
 
 <!-- BEGIN AUTO-GENERATED: metadata -->
-| Field       | Value                                                                                                                                    |
-|-------------|------------------------------------------------------------------------------------------------------------------------------------------|
-| Kind        | instruction                                                                                                                              |
-| Source      | `plugins/delivery/instructions/backlog-guardrails.instructions.md`                                                                       |
-| Invocation  | Applied automatically to `**/.copilot-tracking/workitems/**, **/.copilot-tracking/github-issues/**, **/.copilot-tracking/jira-issues/**` |
-| Interactive | No                                                                                                                                       |
+| Field       | Value                                                                                                                                                                           |
+|-------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Kind        | instruction                                                                                                                                                                     |
+| Source      | `plugins/delivery/instructions/backlog-guardrails.instructions.md`                                                                                                              |
+| Invocation  | Applied automatically to `**/.copilot-tracking/workitems/**, **/.copilot-tracking/github-issues/**, **/.copilot-tracking/gitlab-issues/**, **/.copilot-tracking/jira-issues/**` |
+| Interactive | No                                                                                                                                                                              |
 <!-- END AUTO-GENERATED: metadata -->
 
 ## What it does

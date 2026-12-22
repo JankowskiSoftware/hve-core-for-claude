@@ -1,7 +1,7 @@
 <!-- markdownlint-disable-file -->
 # Backlog Skill Security Model
 
-This document records the STRIDE threat model for the `backlog` skill's bundled executable runtime (`scripts/jira/scripts/jira.py`). Azure DevOps and GitHub operations in this skill use host-provided MCP tools or bounded host CLI invocations rather than bundled executable scripts, so the Jira REST CLI is the sole shipped script surface. The model is organized by trust bucket: CLI → Jira API (B1), environment and local-file credentials (B2), and CLI caller process (B3). Each bucket covers every STRIDE category with the in-code mitigations that address them. Assets and adversaries are enumerated first. Acknowledged enterprise readiness gaps are listed at the end.
+This document records the STRIDE threat model for the `backlog` skill's bundled executable runtime (`scripts/jira/scripts/jira.py`). Azure DevOps and GitHub operations in this skill use host-provided MCP tools or bounded host CLI invocations, and GitLab operations use bounded `glab` CLI invocations, rather than bundled executable scripts, so the Jira REST CLI is the sole shipped script surface. The model is organized by trust bucket: CLI → Jira API (B1), environment and local-file credentials (B2), and CLI caller process (B3). Each bucket covers every STRIDE category with the in-code mitigations that address them. Assets and adversaries are enumerated first. Acknowledged enterprise readiness gaps are listed at the end.
 
 The Jira CLI is a single-file, standard-library-only CLI. It performs no OAuth browser flow, runs no local listener, and spawns no subprocesses. Credentials are read from the process environment and may be loaded from an operator-managed local environment file without shell evaluation.
 

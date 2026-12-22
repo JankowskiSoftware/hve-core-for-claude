@@ -1,6 +1,6 @@
 # Backlog Management
 
-Backlog management runs through the consolidated `/backlog` skill across Azure DevOps, GitHub, and Jira. In VS Code with a plugin installed, invoke it as `/hve-core:backlog` or `/hve-delivery:backlog`. Pass `platform=ado`, `platform=github`, or `platform=jira` when you already know the tracker, or let the skill resolve the platform from your workspace context.
+Backlog management runs through the consolidated `/backlog` skill across Azure DevOps, GitHub, GitLab, and Jira. In VS Code with a plugin installed, invoke it as `/hve-core:backlog` or `/hve-delivery:backlog`. Pass `platform=ado`, `platform=github`, `platform=gitlab`, or `platform=jira` when you already know the tracker, or let the skill resolve the platform from your workspace context.
 
 ## Mode Split
 
@@ -9,7 +9,7 @@ The `/backlog` skill separates read-only planning from operations that change a 
 | Mode        | Mutates a tracker         | Covers                                                                                                  |
 |-------------|---------------------------|---------------------------------------------------------------------------------------------------------|
 | `plan`      | No                        | `discover`, `triage`, `sprint`, `my-work`, `task-plan`, and `resume`                                    |
-| `decompose` | No                        | Turn a PRD into a validated work-item hierarchy across Azure DevOps, GitHub, or Jira                    |
+| `decompose` | No                        | Turn a PRD into a validated work-item hierarchy across Azure DevOps, GitHub, GitLab, or Jira            |
 | `groom`     | Advisory, gated writeback | GitHub issue grooming, staleness checks, backlog health, and bounded writeback after review             |
 | `jira`      | Read-only or gated writes | Direct Jira CLI (`search`, `get`, `fields`, `comments`, and confirmed writes)                           |
 | `execute`   | Yes                       | Single-item creation (`add`) and applying a reviewed handoff file (`run`) via a single-tracker subagent |
@@ -36,15 +36,16 @@ graph TD
 
 ## How the Platform Is Resolved
 
-When you omit `platform=...`, `/backlog` resolves the tracker in precedence order before any platform call: explicit platform mention, active tracking root under `.copilot-tracking/`, item-key shape (`PROJ-123` for Jira, `#NNN` for GitHub, bare numeric `System.Id` for Azure DevOps), and a non-interactive readiness probe when one platform is reachable. When signals remain ambiguous, the skill asks rather than guessing.
+When you omit `platform=...`, `/backlog` resolves the tracker in precedence order before any platform call: explicit platform mention, active tracking root under `.copilot-tracking/`, item-key shape (`PROJ-123` for Jira, bare numeric `System.Id` for Azure DevOps, and `#NNN` resolved between GitHub and GitLab by the git remote), and a non-interactive readiness probe when one platform is reachable. When signals remain ambiguous, the skill asks rather than guessing.
 
 | Platform     | Resolution signal                                                     | Access mechanism                                    |
 |--------------|-----------------------------------------------------------------------|-----------------------------------------------------|
 | Azure DevOps | Explicit mention, `.copilot-tracking/workitems/`, bare numeric ID     | Azure DevOps MCP server                             |
 | GitHub       | Explicit mention, `.copilot-tracking/github-issues/`, `#NNN` item key | GitHub MCP server, or authenticated `gh` CLI        |
+| GitLab       | Explicit mention, `.copilot-tracking/gitlab-issues/`, git remote      | Authenticated `glab` CLI                            |
 | Jira         | Explicit mention, `.copilot-tracking/jira-issues/`, `PROJ-123` key    | Bundled Python Jira CLI (`JIRA_BASE_URL` and token) |
 
-Read-only planning may proceed on a readiness probe, while any mutating operation requires explicit Inferred-Platform Confirmation of both the platform and the destination (`project`, `owner/repo`, or Jira project key) before the first write. See [MCP Configuration](../../getting-started/mcp-configuration) for server setup.
+Read-only planning may proceed on a readiness probe, while any mutating operation requires explicit Inferred-Platform Confirmation of both the platform and the destination (`project`, `owner/repo`, GitLab host and project path, or Jira project key) before the first write. See [MCP Configuration](../../getting-started/mcp-configuration) for server setup.
 
 Some hosts withhold GitHub MCP tools when the `gh` CLI is installed. In that case, GitHub workflows fall back to constrained `gh` commands using your existing `gh auth login` session, while every write still runs inside the single-tracker isolated execution subagent.
 

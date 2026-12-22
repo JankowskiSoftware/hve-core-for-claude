@@ -13,8 +13,8 @@ Before Phase 1, resolve:
 | Argument   | Resolution                                                                                                                                       |
 |------------|--------------------------------------------------------------------------------------------------------------------------------------------------|
 | PRD source | Supplied artifact path, folder, attached file, or explicit PRD content. Fall back only to a concrete PRD artifact in active context; never guess |
-| Platform   | Target tracker (`ado`, `github`, `jira`) resolved through `SKILL.md` Platform Resolution                                                         |
-| Scope      | Target project, `owner/repo`, or Jira project key for type validation, label/field confirmation, and related-item discovery                      |
+| Platform   | Target tracker (`ado`, `github`, `gitlab`, `jira`) resolved through `SKILL.md` Platform Resolution                                               |
+| Scope      | Target project, `owner/repo`, GitLab project path, or Jira project key for type validation, label/field confirmation, and related-item discovery |
 | Autonomy   | Review-gate level for the resulting handoff (default `partial`)                                                                                  |
 
 Validate that the PRD source resolves to a concrete artifact before starting analysis. If missing, ask the user for the PRD and stop.
@@ -23,7 +23,7 @@ Validate that the PRD source resolves to a concrete artifact before starting ana
 
 During `mode=decompose`:
 
-* Never call any create, update, transition, comment, or link operation on Azure DevOps, GitHub, or Jira.
+* Never call any create, update, transition, comment, or link operation on Azure DevOps, GitHub, GitLab, or Jira.
 * Write planning artifacts only under `.copilot-tracking/<platform-root>/prds/<scope>/`.
 * Use read-only discovery to validate types and fields before proposing creates; never mutate to test support.
 * End at a reviewable `handoff.md` executed separately through `mode=execute` after user review.
