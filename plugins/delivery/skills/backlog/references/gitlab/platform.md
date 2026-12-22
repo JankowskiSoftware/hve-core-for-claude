@@ -84,6 +84,7 @@ Operation rules:
 * A comment is only a comment. Keep every line the user supplied: a `/close` line is posted as `\/close`, and is never dropped or turned into a close.
 * `-l` creates any label it does not find, so confirm label names first.
 * Create first, then link. Do not use `--linked-issues` or `--epic` on create: a failed link still leaves the issue behind, and `--epic` takes a legacy ID.
+* When capability detection finds native status, a status change always sets it, even when the project also has `status::` labels. Leave those labels alone.
 * Native status drives state: `done` and `wont-do` close the issue, and closing sets `done`. Custom status names need the GraphQL `statusWidget` mutation.
 * A title that cannot be quoted safely goes in a JSON file: `glab api --hostname <host> -X POST projects/<id>/issues --input <file.json> -H 'Content-Type: application/json'`.
 
