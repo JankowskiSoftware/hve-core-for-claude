@@ -3,9 +3,12 @@
 /**
  * MCP server that hosts the HVE Core canvas extensions in Claude Code. It offers the canvas tools the
  * skills already name (`list_canvas_capabilities`, `open_canvas`, `invoke_canvas_action`), and each
- * canvas is a local page that Claude shows in the desktop app's Browser pane.
+ * canvas is a local page that Claude shows in the desktop app's Browser pane. With HVE_CANVAS_BROWSER=1
+ * a page opens in the user's browser instead, which also serves any other agent that takes MCP servers.
  */
 
+import { spawn } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
 import { EventEmitter } from 'node:events';
 import fs from 'node:fs';
 import { registerHooks } from 'node:module';
@@ -24,7 +27,9 @@ const CURRENT_REFRESH_MS = 1000;
 const RECENT_REFRESH_MS = 30_000;
 const EXTENSIONS = new URL('../../base/extensions/', import.meta.url);
 const SDK_URL = new URL('./sdk.mjs', import.meta.url).href;
-const data = process.env.CLAUDE_PLUGIN_DATA;
+const data = process.env.CLAUDE_PLUGIN_DATA || path.join(process.env.XDG_DATA_HOME || path.join(os.homedir(), '.local/share'), 'hve-canvas');
+const startSession = process.env.CLAUDE_CODE_SESSION_ID || randomUUID();
+const usesBrowser = process.env.HVE_CANVAS_BROWSER === '1';
 const workingDirectory = process.env.CLAUDE_PROJECT_DIR || process.cwd();
 
 // Standard output carries the MCP protocol only.
@@ -45,7 +50,7 @@ for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(signal, () => p
 const outbox = createOutbox(outboxFolder(data));
 const mirror = createSessionMirror({ root: sessionState, log });
 const events = new EventEmitter();
-const currentSession = () => outbox.sessionId() ?? process.env.CLAUDE_CODE_SESSION_ID;
+const currentSession = () => outbox.sessionId() ?? startSession;
 /** @type {Map<string, { canvasId: string, instanceId: string, extensionId: string, title: string, url: string, status?: string }>} */
 const open = new Map();
 
@@ -67,12 +72,19 @@ async function startMirror() {
     setInterval(() => void mirror.refresh(), RECENT_REFRESH_MS).unref();
 }
 
+function showInBrowser(url) {
+    const child = spawn(process.platform === 'darwin' ? 'open' : 'xdg-open', [url], { stdio: 'ignore', detached: true });
+    child.on('error', (error) => log(`Could not open a browser: ${error.message}`));
+    child.unref();
+}
+
 async function openCanvas({ canvasId, instanceId = canvasId, input }) {
     const canvas = canvasOf(canvasId);
     await startMirror();
     const context = contextOf(canvasId, instanceId, input);
     const { url, title, status } = await canvas.open(context);
     const instance = { canvasId, instanceId, extensionId: context.extensionId, title, url: withKey(url), status };
+    if (usesBrowser && !open.has(instanceId)) showInBrowser(instance.url);
     open.set(instanceId, instance);
     return instance;
 }
@@ -91,10 +103,10 @@ Object.assign(session, {
     rpc: {
         canvas: {
             listOpen: async () => ({ openCanvases: [...open.values()] }),
-            // Only Claude can show a page in the Browser pane, so a panel opened from a canvas asks it to.
+            // Only Claude can show a page in the Browser pane, so there a panel opened from a canvas asks it to.
             open: async (request) => {
                 const instance = await openCanvas(request);
-                await session.send({ prompt: `Show the ${instance.title} canvas the user just opened (instance ${instance.instanceId}) in a new Browser pane tab: ${instance.url}`, mode: 'immediate' });
+                if (!usesBrowser) await session.send({ prompt: `Show the ${instance.title} canvas the user just opened (instance ${instance.instanceId}) in a new Browser pane tab: ${instance.url}`, mode: 'immediate' });
                 return instance;
             },
         },
@@ -171,7 +183,7 @@ const tools = {
         }),
     },
     open_canvas: {
-        description: 'Opens an HVE Core canvas, or updates it when the instance is already open, and returns its URL. Then show the URL to the user in the Browser pane.',
+        description: 'Opens an HVE Core canvas, or updates it when the instance is already open, and returns its URL. Then do what `next` in the result says.',
         inputSchema: {
             type: 'object',
             properties: { canvasId: text('Canvas ID.'), instanceId: text('Stable ID of this panel. Defaults to the canvas ID.'), input: { type: 'object', description: 'Input for the canvas; list_canvas_capabilities gives its schema.' } },
@@ -180,6 +192,7 @@ const tools = {
         run: async (input) => {
             const isOpen = open.has(input.instanceId ?? input.canvasId);
             const instance = await openCanvas(input);
+            if (usesBrowser) return { ...instance, next: `${isOpen ? 'It was already open' : 'It is opening'} in the user's browser. Give the user the link too.` };
             return { ...instance, next: `${isOpen ? 'If the Browser pane no longer shows it, show' : 'Show'} this URL with the Browser pane's preview_start tool (mcp__Claude_Browser__preview_start). Without that tool, give the user the link.` };
         },
     },
@@ -213,7 +226,7 @@ const methods = {
         protocolVersion,
         capabilities: { tools: {} },
         serverInfo: { name: 'hve-core-canvas', version: '1.0.0' },
-        instructions: `This host offers the HVE Core canvases ${[...canvases.keys()].join(', ')}.`,
+        instructions: `This host offers the HVE Core canvases ${[...canvases.keys()].join(', ')}. When an HVE Core skill opens a canvas or runs a canvas action, use these tools.`,
     }),
     ping: () => ({}),
     'tools/list': () => ({ tools: Object.entries(tools).map(([name, { run, ...tool }]) => ({ name, ...tool })) }),

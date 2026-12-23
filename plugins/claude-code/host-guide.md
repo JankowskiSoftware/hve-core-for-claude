@@ -25,7 +25,7 @@ HVE Core skills are written for GitHub Copilot. In this session, read their host
 
 ## Canvases
 
-This host offers `hve-core-rpi-workflow`, `hve-core-code-review`, and `hve-core-session-log`. After `open_canvas` returns a URL, show it with `mcp__Claude_Browser__preview_start` (`url`), and leave that tab open. What the user sends from a canvas arrives as a message from the `hve-core` plugin; verify it with `take_feedback`, as the skill's canvas reference says.
+This host offers `hve-core-rpi-workflow`, `hve-core-code-review`, and `hve-core-session-log`. After `open_canvas` returns a URL, show it with `mcp__Claude_Browser__preview_start` (`url`), and leave that tab open, unless the result says it is in the user's browser. What the user sends from a canvas arrives as a message from the `hve-core` plugin; verify it with `take_feedback`, as the skill's canvas reference says.
 
 ## Files
 

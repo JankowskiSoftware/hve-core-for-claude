@@ -29,6 +29,27 @@ node <clone>/plugins/claude-code/canvas/open.mjs rpi-workflow
 
 `code-review` and `session-log` work too. The page opens in your browser. In a VS Code terminal, Ctrl+click the printed link instead; with `workbench.browser.openLocalhostLinks` on, it opens inside VS Code. Ctrl+C stops the page. You can read everything, but no agent receives what you send from it.
 
+## Open Canvases in Your Browser
+
+With `HVE_CANVAS_BROWSER=1` in the environment, a canvas that a skill opens appears in your default browser instead of the Browser pane. `/hve-core:rpi phase=full` and `/hve-core:code-review` open theirs on their own.
+
+Copilot in VS Code can do the same with the canvas host as an MCP server, in `.vscode/mcp.json` of your project:
+
+```json
+{
+  "servers": {
+    "hve-canvas": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["<clone>/plugins/claude-code/canvas/host.mjs"],
+      "env": { "HVE_CANVAS_BROWSER": "1", "CLAUDE_PROJECT_DIR": "${workspaceFolder}" }
+    }
+  }
+}
+```
+
+There, turn `chat.canvases.enabled` off so a canvas does not open twice, and ask the agent to collect what you enter in the page; Send cannot reach Copilot.
+
 ## How Each Part Maps
 
 | Copilot              | Claude Code                                                                                                                                   |

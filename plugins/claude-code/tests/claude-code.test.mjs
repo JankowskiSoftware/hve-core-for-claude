@@ -223,16 +223,22 @@ test('the host offers the canvases and opens them', async (t) => {
     await call('invoke_canvas_action', { instanceId: 'hve-core-rpi-workflow', actionName: 'get_state', input: {} });
 });
 
-test('the launcher serves a canvas without a session, and refuses an unknown name', async (t) => {
+test('the launcher opens a canvas in the browser without a session, and refuses an unknown name', async (t) => {
     const script = fileURLToPath(new URL('../canvas/open.mjs', import.meta.url));
+    const bin = path.join(temp, 'bin');
+    const opened = path.join(temp, 'opened');
+    fs.mkdirSync(bin);
+    for (const name of ['open', 'xdg-open']) fs.writeFileSync(path.join(bin, name), `#!/bin/sh\necho "$1" >> '${opened}'\n`, { mode: 0o755 });
     const run = (name) => spawn('node', [script, name], {
         cwd: temp, stdio: ['ignore', 'pipe', 'ignore'],
-        env: { ...process.env, XDG_DATA_HOME: path.join(temp, 'launcher'), CLAUDE_CONFIG_DIR: path.join(temp, 'config'), TERM_PROGRAM: 'vscode' },
+        env: { ...process.env, XDG_DATA_HOME: path.join(temp, 'launcher'), CLAUDE_CONFIG_DIR: path.join(temp, 'config'), TERM_PROGRAM: '', PATH: `${bin}${path.delimiter}${process.env.PATH}` },
     });
     const launcher = run('rpi-workflow');
     t.after(() => launcher.kill());
     const url = await new Promise((resolve) => createInterface({ input: launcher.stdout }).on('line', (line) => line.startsWith('http') && resolve(line)));
     assert.equal((await fetch(url)).status, 200);
+    for (let tries = 0; !fs.existsSync(opened) && tries < 100; tries += 1) await new Promise((resolve) => setTimeout(resolve, 50));
+    assert.equal(fs.readFileSync(opened, 'utf8').trim(), url);
     assert.equal(await new Promise((resolve) => run('nope').on('exit', resolve)), 2);
 });
 

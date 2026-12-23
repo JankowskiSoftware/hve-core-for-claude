@@ -55,7 +55,7 @@ export function createOutbox(folder) {
         send(message, onDone) {
             const watcher = Number(read(path.join(folder, 'watcher')));
             if (!watcher || !alive(watcher)) {
-                throw new Error('Claude Code is not taking messages from the canvas. Your items stay here; ask Claude to collect them with take_feedback.');
+                throw new Error('The agent is not taking messages from the canvas. Your items stay here; ask the agent to collect them with take_feedback.');
             }
             const id = randomUUID();
             write(path.join(folder, `${id}.json`), JSON.stringify({ id, ...message }));
