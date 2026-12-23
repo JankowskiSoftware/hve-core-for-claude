@@ -157,13 +157,13 @@ Execution processes a reviewed handoff into sequential mutations. It consumes `h
 
 The lifecycle is common; the operation set and its ordering constraints are platform bindings. Resolve the platform's action verbs from its Platform Bindings table, then order the run using the constraints below. Never plan or execute a verb the active platform does not define.
 
-| Constraint                   | Rule                                                                                                         | Applies to          |
-|------------------------------|--------------------------------------------------------------------------------------------------------------|---------------------|
-| Creates first                | Every Create runs before any operation that references its `{{TEMP-N}}` placeholder; parents before children | All platforms       |
-| Relationships after creation | A Link or parent assignment runs only after both endpoints exist                                             | ADO, GitHub, GitLab |
-| Comment before state change  | A community-visible explanatory comment posts before the state change it explains                            | GitHub, GitLab      |
-| Terminal state last          | A Close or terminal Transition runs after every field update and comment planned for the same item           | All platforms       |
-| No Change is inert           | A No Change entry is checked off with a note and issues no platform call                                     | All platforms       |
+| Constraint                   | Rule                                                                                                         | Applies to                 |
+|------------------------------|--------------------------------------------------------------------------------------------------------------|----------------------------|
+| Creates first                | Every Create runs before any operation that references its `{{TEMP-N}}` placeholder; parents before children | All platforms              |
+| Relationships after creation | A Link or parent assignment runs only after both endpoints exist                                             | ADO, GitHub, GitLab        |
+| Comment before state change  | A community-visible explanatory comment posts before the state change it explains                            | GitHub (see below), GitLab |
+| Terminal state last          | A Close or terminal Transition runs after every field update and comment planned for the same item           | All platforms              |
+| No Change is inert           | A No Change entry is checked off with a note and issues no platform call                                     | All platforms              |
 
 Resulting platform orders:
 

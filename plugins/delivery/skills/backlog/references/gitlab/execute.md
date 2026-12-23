@@ -13,12 +13,11 @@ Every execution requires all of these inputs; a missing one is a stop condition:
 * Confirmed host and project path.
 * Sanitized operation set with reference ID (`GL001`), action verb, target fields, and any parent.
 * Active autonomy tier (`full`, `partial`, or `manual`).
-* Tracking directory for `handoff.md` and `handoff-logs.md`: an absolute path under the working folder's `.copilot-tracking/gitlab-issues/`.
-* The user's approval message, quoted, sent after they saw the preview. Without it, dry run only.
+* Tracking directory path for `handoff.md` and `handoff-logs.md`.
 * Dry-run flag.
 * Applicable content-policy rules (subagents receive no custom instructions; block public writes without them).
 
-A stop by the subagent is final: report its reason and do not run the write yourself. GitLab is the only tracker reachable during this run. Stop and report any other tracker request.
+GitLab is the only tracker reachable during this run. Stop and report any other tracker request.
 
 ## Constrained `glab` Invocation Shape
 
@@ -29,10 +28,9 @@ Every command is one `glab` call from the [platform reference](platform.md), tar
 
 Reject and stop on:
 
-* A missing or different host or project.
-* Inline description or comment text.
+* A missing host or project, or one other than the confirmed destination.
 * `glab api` without an explicit method, except `graphql`, or a mutation that is not listed.
-* Delete, move, merge, or any `glab auth` change, and any command that prints a token.
+* Delete, move, or merge.
 * Pipes, redirections, substitutions, chaining, wrapper shells, or inline credential variables.
 
 ## Required Execution Steps
@@ -42,9 +40,9 @@ Read `references/gitlab/platform.md` and `references/gitlab/operations.md`.
 1. **Sign-in:** run the sign-in check and confirm the identity matches Platform Resolution.
 2. **Destination binding:** read every existing issue the set names, including link and parent endpoints, and compare the project part of `references.full` with the confirmed path, ignoring case. An epic must belong to a group above that project. Reject the whole set on any mismatch or unreadable item, and record the binding in the log.
 3. **Validate:** confirm labels, milestones, users, and any [capability](platform.md#capability-detection) the set needs.
-4. **Dry run:** write exact payloads and commands to `handoff-dryrun.md`, run no write, and wait for approval.
-5. **Execute** in [checkpoint order](operations.md#execution-and-checkpoints), re-reading after each write and appending reference ID, action, and returned `iid` to `handoff-logs.md`.
-6. **Re-sanitize** any text composed during execution, including the quick-action backslash.
+4. **Dry run:** when the flag is set, write the exact payloads and commands to `handoff-dryrun.md` and stop without writing to GitLab.
+5. **Execute** through the [execution checkpoints](operations.md#execution-and-checkpoints).
+6. **Re-sanitize** any text composed during execution, using the [content rules](operations.md#content-sanitization).
 
 ## Structured Result Format
 

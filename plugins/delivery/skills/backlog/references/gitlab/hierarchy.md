@@ -9,16 +9,11 @@ Apply these rules during read-only PRD planning. Use the [GitLab bindings](platf
 
 ## Tracking Path
 
-Planning-only artifacts live under `.copilot-tracking/gitlab-issues/prds/<artifact-normalized-name>/`:
-
-* `artifact-analysis.md`: PRD analysis
-* `issues-plan.md`: planned operations (source of truth)
-* `planning-log.md`: progress and resumable state
-* `handoff.md`: reviewable operation set for a later `run`; planning does not authorize execution
+Planning-only artifacts live under `.copilot-tracking/gitlab-issues/prds/<artifact-normalized-name>/`, using the file names in [Platform Bindings](platform.md#platform-bindings). `issues-plan.md` is the source of truth for planned operations.
 
 ## Read-Only Discovery
 
-Before proposing structure, run [capability detection](platform.md#capability-detection), read labels and milestones, and search for existing coverage. Never write during planning. Mark anything a read cannot confirm `needs_review`.
+Before proposing structure, run [capability detection](platform.md#capability-detection), read labels and milestones, and search for existing coverage. Mark anything a read cannot confirm `needs_review`.
 
 ## Supported Hierarchy
 

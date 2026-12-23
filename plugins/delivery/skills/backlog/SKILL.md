@@ -1,6 +1,6 @@
 ---
 name: backlog
-description: 'Invoke before listing, searching, reading, commenting on, creating, changing, closing, triaging, planning, decomposing, or grooming work items or issues, including a bare #123. Plan, decompose PRDs, groom issues, and execute guarded backlog work across Azure DevOps, GitHub, GitLab, and Jira with autonomy tiers and sanitization. Do not load for general coding or local TODO lists.'
+description: 'Plan, decompose PRDs, groom issues, and execute guarded backlog work across Azure DevOps, GitHub, GitLab, and Jira with autonomy tiers and sanitization. Invoke only when the user clearly asks to manage, triage, plan, decompose, groom, or update work items or issues. Do not load for general coding or local TODO lists.'
 argument-hint: '[mode=plan|execute|decompose|groom|jira] [platform=ado|github|gitlab|jira] [action or scope]'
 license: MIT
 user-invocable: true
@@ -10,8 +10,6 @@ compatibility: 'Requires read/write access to the resolved tracker (Azure DevOps
 # Backlog
 
 Unified multi-platform backlog router for Azure DevOps, GitHub, GitLab, and Jira. Supports read-only planning (`plan`), PRD hierarchy decomposition (`decompose`), GitHub issue grooming (`groom`), direct Jira CLI workflows (`jira`), and guarded tracker execution (`execute`).
-
-**A change request is never approval.** In the turn that asks for a tracker change, run no write command and dispatch no subagent: read the target, show the exact preview, and end the turn. Write only after a later user message approves that preview; the approval covers only the operations it showed. Autonomy tiers apply after that approval.
 
 ## Reference Loading Policy
 
@@ -38,11 +36,11 @@ Load ONLY the directory matching the resolved platform:
 
 ## Platform Resolution
 
-Resolve the target tracker before any platform call or platform reference load. Check the working folder for tracking roots and run `git remote -v` first, then use the strongest signal in order:
+Resolve the target tracker before any platform call, using the strongest signal in order:
 
 1. Explicit user mention of Azure DevOps, GitHub, GitLab, or Jira.
 2. Active tracking root in context: `.copilot-tracking/workitems/**` → `ado`, `.copilot-tracking/github-issues/**` → `github`, `.copilot-tracking/gitlab-issues/**` → `gitlab`, `.copilot-tracking/jira-issues/**` → `jira`.
-3. Item-key shape: `PROJ-123` → `jira`, bare numeric `System.Id` → `ado`. For `#NNN`, the git remote decides between `github` and `gitlab`; without one, load no platform reference, run no platform command, and ask.
+3. Item-key shape: `PROJ-123` → `jira`, `#NNN` → `github`, bare numeric `System.Id` → `ado`.
 4. Non-interactive readiness probe when exactly one platform is reachable (never prompts or mutates): ADO MCP tools (`ado`), GitHub MCP tools or authenticated `gh auth status` (`github`), a signed-in host in `glab auth status` (`gitlab`), or `JIRA_BASE_URL` + `JIRA_API_TOKEN`/`JIRA_PAT` in a terminal (`jira`).
 5. Otherwise ask; when two platforms remain plausible, present both and ask rather than guessing.
 
@@ -111,7 +109,7 @@ For `mode=execute` (or approved `groom` writeback), delegate mutations to a `gen
 
 * Select `model`, `reasoning_effort`, and `context_tier` explicitly from the live options exposed by the subagent tool (preferring the latest models in the calling model's family — never hardcode static model tables).
 * Instruct the subagent to read **ONLY** `references/<active-platform>/execute.md` (plus `references/<active-platform>/platform.md` and `references/<active-platform>/operations.md`) and pass the confirmed destination, sanitized operation set, active autonomy tier, tracking directory path, dry-run flag, and any applicable content-policy rules in the dispatch prompt (subagents receive no custom instructions automatically).
-* The subagent validates destination binding (`System.TeamProject` for ADO, confirmed `owner/repo` + `gh` identity for GitHub, host, project path + `glab` identity for GitLab, `fields.project.key` for Jira), enforces platform-specific guardrails (Grooming field allowlist + `Expected Updated At` freshness check, comment-before-closure, constrained `gh`/`glab`/`jira.py` invocation shapes), appends checkpoints to `handoff-logs.md`, and returns a structured execution table.
+* The subagent validates destination binding (`System.TeamProject` for ADO, confirmed `owner/repo` + `gh` identity for GitHub, confirmed host and project path + `glab` identity for GitLab, `fields.project.key` for Jira), enforces platform-specific guardrails (Grooming field allowlist + `Expected Updated At` freshness check, comment-before-closure, constrained `gh`/`glab`/`jira.py` invocation shapes), appends checkpoints to `handoff-logs.md`, and returns a structured execution table.
 * If the active context lacks a compatible write surface for the resolved tracker, write `handoff.md` and stop without substituting another tracker or unapproved shell command.
 
 ## Bundled Scripts & Security Posture

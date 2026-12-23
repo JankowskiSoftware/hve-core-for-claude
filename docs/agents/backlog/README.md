@@ -36,13 +36,13 @@ graph TD
 
 ## How the Platform Is Resolved
 
-When you omit `platform=...`, `/backlog` resolves the tracker in precedence order before any platform call: explicit platform mention, active tracking root under `.copilot-tracking/`, item-key shape (`PROJ-123` for Jira, bare numeric `System.Id` for Azure DevOps, and `#NNN` resolved between GitHub and GitLab by the git remote), and a non-interactive readiness probe when one platform is reachable. When signals remain ambiguous, the skill asks rather than guessing.
+When you omit `platform=...`, `/backlog` resolves the tracker in precedence order before any platform call: explicit platform mention, active tracking root under `.copilot-tracking/`, item-key shape (`PROJ-123` for Jira, `#NNN` for GitHub, bare numeric `System.Id` for Azure DevOps), and a non-interactive readiness probe when one platform is reachable. When signals remain ambiguous, the skill asks rather than guessing.
 
 | Platform     | Resolution signal                                                     | Access mechanism                                    |
 |--------------|-----------------------------------------------------------------------|-----------------------------------------------------|
 | Azure DevOps | Explicit mention, `.copilot-tracking/workitems/`, bare numeric ID     | Azure DevOps MCP server                             |
 | GitHub       | Explicit mention, `.copilot-tracking/github-issues/`, `#NNN` item key | GitHub MCP server, or authenticated `gh` CLI        |
-| GitLab       | Explicit mention, `.copilot-tracking/gitlab-issues/`, git remote      | Authenticated `glab` CLI                            |
+| GitLab       | Explicit mention, `.copilot-tracking/gitlab-issues/`                  | Authenticated `glab` CLI                            |
 | Jira         | Explicit mention, `.copilot-tracking/jira-issues/`, `PROJ-123` key    | Bundled Python Jira CLI (`JIRA_BASE_URL` and token) |
 
 Read-only planning may proceed on a readiness probe, while any mutating operation requires explicit Inferred-Platform Confirmation of both the platform and the destination (`project`, `owner/repo`, GitLab host and project path, or Jira project key) before the first write. See [MCP Configuration](../../getting-started/mcp-configuration) for server setup.
