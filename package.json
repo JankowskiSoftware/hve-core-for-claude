@@ -77,7 +77,7 @@
     "test:slides": "node --test \"plugins/planning/skills/presentation-media-production/tests/slides/*.test.mjs\"",
     "test:extensions": "node --test --test-force-exit --test-timeout=5000 \".github/extensions/**/*.test.mjs\" \"plugins/*/extensions/**/*.test.mjs\"",
     "test:code-review": "node --test \"plugins/base/skills/code-review/tests/*.test.mjs\" \"plugins/base/extensions/code-review/tests/*.test.mjs\"",
-    "test:setup-local-dev": "node --test \"scripts/tests/plugins/local-plugin.test.mjs\"",
+    "test:setup-local-dev": "node --test \"scripts/tests/plugins/*.test.mjs\"",
     "test:a11y:contracts": "node --test \"plugins/trust-and-safety/skills/accessibility/tests/runtime_a11y/runner/*.test.mjs\"",
     "slides:build": "node plugins/planning/skills/presentation-media-production/scripts/slides/build-decks.mjs",
     "slides:check": "node plugins/planning/skills/presentation-media-production/scripts/slides/build-decks.mjs --check",

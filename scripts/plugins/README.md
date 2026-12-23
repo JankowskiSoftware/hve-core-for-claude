@@ -80,6 +80,10 @@ Contributor tooling for testing focused plugins live from a local checkout lives
 
 Always include `--` before arguments or flags so npm forwards options such as `--dry-run`, `--json`, and `--scope` to the script (for example, `npm run plugin:local:install -- hve-base --dry-run` or `npm run plugin:local:list -- --json`). For full options and host caveats, see [Live local plugin testing](../../.vscode/README.md#live-local-plugin-testing) and [Copilot Plugin](../../docs/getting-started/methods/cli-plugins.md#install-from-a-clone-or-branch).
 
+## Open a Canvas in the Browser
+
+From the project whose canvas you want, run `node <clone>/scripts/plugins/open-canvas.mjs`, optionally with `rpi-workflow` (the default), `code-review`, or `session-log`. It needs Node.js 22.15 or later and no Copilot session. In a VS Code terminal, Ctrl+click the printed link; with `workbench.browser.openLocalhostLinks` on, it opens inside VS Code. No agent receives what you send from the page.
+
 ## Release Boundary
 
 Plugin validation produces no package archive or release evidence document. Release workflows package, attest, and publish one VSIX separately. The shipped `hve-core` locator points to the repository root.
