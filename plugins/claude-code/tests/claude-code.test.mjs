@@ -223,6 +223,19 @@ test('the host offers the canvases and opens them', async (t) => {
     await call('invoke_canvas_action', { instanceId: 'hve-core-rpi-workflow', actionName: 'get_state', input: {} });
 });
 
+test('the launcher serves a canvas without a session, and refuses an unknown name', async (t) => {
+    const script = fileURLToPath(new URL('../canvas/open.mjs', import.meta.url));
+    const run = (name) => spawn('node', [script, name], {
+        cwd: temp, stdio: ['ignore', 'pipe', 'ignore'],
+        env: { ...process.env, XDG_DATA_HOME: path.join(temp, 'launcher'), CLAUDE_CONFIG_DIR: path.join(temp, 'config'), TERM_PROGRAM: 'vscode' },
+    });
+    const launcher = run('rpi-workflow');
+    t.after(() => launcher.kill());
+    const url = await new Promise((resolve) => createInterface({ input: launcher.stdout }).on('line', (line) => line.startsWith('http') && resolve(line)));
+    assert.equal((await fetch(url)).status, 200);
+    assert.equal(await new Promise((resolve) => run('nope').on('exit', resolve)), 2);
+});
+
 test('a canvas message reaches the watcher once and reports its delivery; with no watcher it is refused', async (t) => {
     const data = path.join(temp, 'outbox-data');
     const script = fileURLToPath(new URL('../canvas/outbox.mjs', import.meta.url));

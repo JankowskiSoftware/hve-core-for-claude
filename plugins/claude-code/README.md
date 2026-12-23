@@ -19,6 +19,16 @@ In a permission mode that asks, Claude Code asks before it reads the skills' ref
 
 If you added the marketplace from a local clone, name that clone's `plugins` folder instead.
 
+## Open a Canvas Without an Agent
+
+From the project whose canvas you want, run the launcher in a clone of this repository:
+
+```bash
+node <clone>/plugins/claude-code/canvas/open.mjs rpi-workflow
+```
+
+`code-review` and `session-log` work too. The page opens in your browser. In a VS Code terminal, Ctrl+click the printed link instead; with `workbench.browser.openLocalhostLinks` on, it opens inside VS Code. Ctrl+C stops the page. You can read everything, but no agent receives what you send from it.
+
 ## How Each Part Maps
 
 | Copilot              | Claude Code                                                                                                                                   |
