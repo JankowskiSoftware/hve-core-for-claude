@@ -44,7 +44,7 @@ Status: verified. Needs: none. Covers: R3, R9, R12. Writes: `tracker/facts-<path
 
 ### Task 2: Design
 
-Status: doing. Needs: Task 1. Covers: R1, R2, R4, R5, R11, R12. Writes: `tracker/design.md`.
+Status: built. Needs: Task 1. Covers: R1, R2, R4, R5, R11, R12. Writes: `tracker/design.md`.
 
 - [ ] Every chapter has an id, level, paths, step titles, documentation links, and one owning task
 - [ ] Every skill required by R3 appears in a chapter
