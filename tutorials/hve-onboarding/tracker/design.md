@@ -255,7 +255,7 @@ Story order:
 1. `criteria` (tester) works on the PRD draft before approval: FR-001 has no criterion yet, the answer gives AC-001, and the empty month stays uncovered. The approved PRD has AC-001 only.
 2. In `canvas`, the developer's comment "Show a message when the month has no orders." exposes the gap. It goes back to the business analyst, and the PRD gains AC-002.
 3. `implement` writes the export with the four tests above. The empty-month test checks the header-only file, not the page message.
-4. `review` finds RV-001, low: a customer name starting with `=` is not escaped. A later implement run fixes it, adding `WriteCsv_FormulaName_IsEscaped`. Review never edits code: `review` drops the old `rpi.js` chat lines where review fixes the file.
+4. `review` finds RV-001, low: a customer name starting with `=` is not escaped. A later implement run fixes it, adding `WriteCsv_FormulaName_IsEscaped`. Review never edits code: `review` drops the old `rpi.js` chat lines where review fixes the file. `stages/implement.js` holds the one `OrderExport.cs` excerpt: `implement` and `review` show it before the fix, `mr`, `code-review`, and `doc-drift` after it.
 5. `findings` (tester) adds RV-002, medium: no test proves the AC-002 message. The route is implement, with a regression test.
 6. `code-review` finds, medium: `ForMonth` loads the whole month before writing, against NFR-001.
 

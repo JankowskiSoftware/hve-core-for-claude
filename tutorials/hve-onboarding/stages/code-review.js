@@ -11,7 +11,7 @@
   const repo = 'src/Orders/OrderRepository.cs';
   const exportCode = 'src/Orders/OrderExport.cs';
   const test = 'tests/Orders.Tests/OrderExportTests.cs';
-  const staged = [['M', repo], ['A', exportCode], ['M', 'src/Orders/OrderEndpoints.cs'],
+  const staged = [['A', exportCode], ['M', 'src/Orders/OrderEndpoints.cs'],
     ['M', 'src/Orders/OrdersPage.razor'], ['A', test]];
   const prompt = '/hve-core:code-review mode=sweep Review only my staged orders CSV export changes for #128. Check FR-001, CSV quoting and tests. Keep results local.';
   const caution = `> [!CAUTION]
@@ -36,26 +36,17 @@
       ['Tech lead guide', 'docs/hve-guide/roles/tech-lead.md'],
       ['Engineer guide', 'docs/hve-guide/roles/engineer.md'],
     ],
-    files: staged.map(([, path]) => path),
+    files: [repo, ...staged.map(([, path]) => path)],
     docs: {
-      [exportCode]: { code: [
-        ['add', 'public async Task WriteCsv(Month month, Stream output)'],
-        ['add', '{'],
-        ['add', '    var orders = await repo.ForMonth(month);'],
-        ['add', '    // FR-001, AC-001'],
-        ['add', '    foreach (var order in orders.Where(o => !o.Cancelled))'],
-        ['add', '        await WriteRow(output, order.Date,'],
-        ['add', '            KeepAsText(order.Customer), order.Total);'],
-        ['add', '}'],
-        ['add', ''],
-        ['add', 'private static string KeepAsText(string value) =>'],
-        ['add', `    value is ['=' or '+' or '-' or '@', ..] ? "'" + value : value;`],
-      ] },
-      [repo]: { code: [
-        ['add', 'public Task<List<Order>> ForMonth(Month month) =>'],
-        ['add', '    db.Orders.Where(o => o.Date >= month.Start'],
-        ['add', '        && o.Date < month.EndExclusive).ToListAsync();'],
-      ] },
+      [exportCode]: { code: window.orderExport(true) },
+      [repo]: `public Task<List<Order>> ForMonth(Month month, CancellationToken ct)
+{
+    var start = month.Start;
+    var end = start.AddMonths(1);
+    return db.Orders
+        .Where(order => order.Date >= start && order.Date < end)
+        .ToListAsync(ct);
+}`,
       [test]: { code: tests.map((name) => ['add', `public async Task WriteCsv_${name}()`]) },
       [report]: `# Code review
 

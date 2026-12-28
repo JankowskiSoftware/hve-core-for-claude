@@ -1,5 +1,5 @@
 <!-- markdownlint-disable-file MD013 -->
-<!-- cspell:ignore chatbox -->
+<!-- cspell:ignore chatbox ordersdiagram peakassumption -->
 # Task 10 Verify Report
 
 Result: **failed** on defect 1. Everything else holds.

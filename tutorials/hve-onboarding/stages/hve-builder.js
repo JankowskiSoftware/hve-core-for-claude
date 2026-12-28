@@ -1,3 +1,4 @@
+// cspell:ignore chatbox
 (window.STAGES ||= []).push(() => {
   const ORDERS = '.github/instructions/orders.instructions.md';
   const TEST = 'tests/Orders.Tests/OrderExportTests.cs';

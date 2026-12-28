@@ -1,5 +1,7 @@
 # Task 3 Verify Report
 
+<!-- cspell:ignore devpod hashchange EPERM ESRCH -->
+
 Result: verified. `node check.mjs` and `node serve.mjs --check` pass, and `git diff f1dafcf8 -- plugins` is empty.
 
 ## Evidence Per Box

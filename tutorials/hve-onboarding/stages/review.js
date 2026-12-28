@@ -42,13 +42,7 @@
 - P02-T01 Wired Download to the CSV endpoint. A March download contained only non-cancelled March orders.
 ## Follow-Up Items
 - AC-002 adds an empty-month message and replaces the download for that case. Update the plan and validate the page behavior in a later run.`,
-      [CODE]: { code: [
-        ['add', 'public async Task WriteCsv(Month month, Stream output)'], ['add', '{'],
-        ['add', '    var orders = (await repo.ForMonth(month)).Where(o => !o.Cancelled);  // FR-001, AC-001'],
-        ['add', '    await using var w = new StreamWriter(output, Utf8WithBom, leaveOpen: true);'],
-        ['add', '    await w.WriteLineAsync("date,customer,total");'],
-        ['add', '    foreach (var o in orders)'], ['add', '        await w.WriteLineAsync(Row(o));'], ['add', '}'],
-      ] },
+      [CODE]: { code: window.orderExport(false) },
       [REVIEW]: `# Review: Orders CSV export
 {verdict}
 ## Executive Summary

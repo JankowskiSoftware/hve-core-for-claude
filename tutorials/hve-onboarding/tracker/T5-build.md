@@ -1,4 +1,5 @@
 <!-- markdownlint-disable-file MD013 -->
+<!-- cspell:ignore EPERM -->
 # Task 5 Build Report
 
 ## What Changed

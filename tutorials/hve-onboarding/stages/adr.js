@@ -1,3 +1,4 @@
+// cspell:ignore chatbox
 (window.STAGES ||= []).push(() => {
   const PRD = 'docs/project-planning/orders-export.md';
   const ADR = 'docs/planning/adrs/0001-stream-orders-csv.md';

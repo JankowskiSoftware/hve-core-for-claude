@@ -1,4 +1,4 @@
-<!-- cspell:ignore devpod -->
+<!-- cspell:ignore devpod EPERM -->
 # Task 3 Build Report
 
 ## What Changed

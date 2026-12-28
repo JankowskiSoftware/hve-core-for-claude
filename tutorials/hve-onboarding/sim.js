@@ -395,7 +395,9 @@ function place() {
   Object.assign(glow.style, { left: `${r.left - 4}px`, top: `${Math.max(r.top, top) - 4}px`, width: `${r.width + 8}px`, height: `${Math.min(r.bottom, bottom) - Math.max(r.top, top) + 8}px` });
   // Beside the target, never over it when there is room.
   const w = pop.offsetWidth, h = pop.offsetHeight, fit = (v, size, max) => Math.max(8, Math.min(v, max - size - 8));
-  const spots = [[r.right + 18, r.top], [r.left - w - 18, r.top], [r.left, r.bottom + 16], [r.left, r.top - h - 16]];
+  // Left of a chat target the pop-up stays out of the chat, and moves under a short file when it fits there.
+  const chat = el.closest('.chatpane'), under = chat && $('#view > *')?.getBoundingClientRect().bottom + 16;
+  const spots = [[r.right + 18, r.top], [(chat ? chat.getBoundingClientRect().left : r.left) - w - 18, under > r.top && under + h + 8 <= innerHeight ? under : r.top], [r.left, r.bottom + 16], [r.left, r.top - h - 16]];
   const spot = spots.find(([x, y], k) => (k < 2 ? x >= 8 && x + w <= innerWidth - 8 : y >= 8 && y + h <= innerHeight - 8)) || [innerWidth, innerHeight];
   pop.style.left = `${fit(spot[0], w, innerWidth)}px`; pop.style.top = `${fit(spot[1], h, innerHeight)}px`;
 }

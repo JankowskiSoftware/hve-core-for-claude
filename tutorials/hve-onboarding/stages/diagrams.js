@@ -1,4 +1,4 @@
-// cspell:ignore chatbox
+// cspell:ignore chatbox ordersdiagram peakassumption
 (window.STAGES ||= []).push(() => {
   const PAGE = 'src/Orders/OrdersPage.razor';
   const API = 'src/Orders/OrderEndpoints.cs';

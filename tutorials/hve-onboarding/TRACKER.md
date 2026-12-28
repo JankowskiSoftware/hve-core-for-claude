@@ -111,7 +111,7 @@ Status: verified. Needs: Task 3. Covers: R1, R2, R4, R6, R9, R12. Writes: the `s
 
 ### Task 10: Whole tutorial
 
-Status: doing. Needs: Task 4 to Task 9. Covers: every requirement. Writes: `tracker/T10-verify.md`, `../HANDOFF.md`.
+Status: built. Needs: Task 4 to Task 9. Covers: every requirement. Writes: `tracker/T10-verify.md`, `../HANDOFF.md`.
 
 - [ ] Self-check passes for every path and level
 - [ ] One browser pass over each page layout and view looks right, at a wide and a narrow window

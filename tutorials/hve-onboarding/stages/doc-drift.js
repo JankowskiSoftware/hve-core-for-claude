@@ -1,3 +1,4 @@
+// cspell:ignore chatbox
 (window.STAGES ||= []).push(() => {
   const branch = 'feature/128-orders-csv';
   const guide = 'docs/orders-export-guide.md';
@@ -32,28 +33,7 @@
         'The CSV columns are `customer,date,total`.',
         '{/}',
       ].join('\n'),
-      [source]: { code: [
-        ['', '// Excerpt from OrderExport.cs'],
-        ['', 'public async Task WriteCsv(Month month, Stream output)'],
-        ['', '{'],
-        ['add', '    await WriteHeader(output, "date,customer,total");'],
-        ['', '    var orders = await repo.ForMonth(month);'],
-        ['', '    // FR-001, AC-001'],
-        ['add', '    foreach (var order in orders.Where(o => !o.Cancelled))'],
-        ['add', '        await WriteRow(output, order.Date,'],
-        ['add', '            QuoteCsv(KeepAsText(order.Customer)), order.Total);'],
-        ['', '}'],
-        ['', ''],
-        ['add', 'private static string QuoteCsv(string value)'],
-        ['add', '{'],
-        ['add', `    if (value.Contains(',') || value.Contains('"'))`],
-        ['add', `        return "\\"" + value.Replace("\\"", "\\"\\"") + "\\"";`],
-        ['add', '    return value;'],
-        ['add', '}'],
-        ['add', ''],
-        ['add', 'private static string KeepAsText(string value) =>'],
-        ['add', `    value is ['=' or '+' or '-' or '@', ..] ? "'" + value : value;`],
-      ] },
+      [source]: { code: window.orderExport(true) },
       [session]: [
         '# Documentation drift',
         '2027-01-12 · `feature/128-orders-csv`',

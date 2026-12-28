@@ -1,4 +1,5 @@
 <!-- markdownlint-disable-file MD013 -->
+<!-- cspell:ignore devpod -->
 # Task 1 Verify Report
 
 Verdict: **verified**.

@@ -1,4 +1,5 @@
 <!-- markdownlint-disable-file MD013 -->
+<!-- cspell:ignore devfile devpod -->
 # Shared onboarding facts
 
 Prompts use fictional orders issue #128 and requirement FR-001. Simple assumes VS Code with GitHub Copilot and the All plugin. Full shows a fresh repository copy using an existing HVE Core source clone. After copying, use unprefixed skills. If staying with All, keep the `/hve-core:` prefix.

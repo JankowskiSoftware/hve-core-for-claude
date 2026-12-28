@@ -1,3 +1,4 @@
+// cspell:ignore chatbox
 (window.STAGES ||= []).push(() => {
   const CONFIG = 'engagement.yaml';
   const SESSION = '.working/2027-01-15-weekly-standard';

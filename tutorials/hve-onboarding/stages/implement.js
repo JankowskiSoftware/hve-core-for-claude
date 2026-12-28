@@ -1,5 +1,23 @@
 // cspell:ignore chatbox
 // All content is made up.
+// The one OrderExport.cs that implement, review, mr, code-review and doc-drift show; `fixed` adds the RV-001 fix.
+window.orderExport = (fixed) => String.raw`public async Task WriteCsv(Month month, Stream output)
+{
+    var orders = (await repo.ForMonth(month, default)).Where(o => !o.Cancelled);  // FR-001, AC-001
+    await using var w = new StreamWriter(output, Utf8WithBom, leaveOpen: true);
+    await w.WriteLineAsync("date,customer,total");
+    foreach (var o in orders)
+        await w.WriteLineAsync(Row(o));
+}
+
+private static string Row(Order o) =>
+    $"{o.Date:yyyy-MM-dd},{Quote(${fixed ? 'KeepAsText(o.Customer)' : 'o.Customer'})},{o.Total}";
+
+private static string Quote(string value) =>
+    value.Contains(',') || value.Contains('"') ? $"\"{value.Replace("\"", "\"\"")}\"" : value;${fixed ? `
+
+private static string KeepAsText(string value) =>
+    value is ['=' or '+' or '-' or '@', ..] ? "'" + value : value;` : ''}`.split('\n').map((line) => ['add', line]);
 (window.STAGES ||= []).push(() => {
   const PRD = 'docs/project-planning/orders-export.md';
   const PLAN = '.copilot-tracking/plans/2027-01-11/orders-csv-export-plan.md';
@@ -45,13 +63,7 @@
 ## Out of scope
 - PDF export
 - Scheduled e-mail to Finance`,
-      [CODE]: { code: [
-        ['add', 'public async Task WriteCsv(Month month, Stream output)'], ['add', '{'],
-        ['add', '    var orders = (await repo.ForMonth(month)).Where(o => !o.Cancelled);  // FR-001, AC-001'],
-        ['add', '    await using var w = new StreamWriter(output, Utf8WithBom, leaveOpen: true);'],
-        ['add', '    await w.WriteLineAsync("date,customer,total");'],
-        ['add', '    foreach (var o in orders)'], ['add', '        await w.WriteLineAsync(Row(o));'], ['add', '}'],
-      ] },
+      [CODE]: { code: window.orderExport(false) },
       [TESTS]: { code: [
         ['', '// Test names from OrderExportTests.cs'],
         ['add', '[Fact] public async Task WriteCsv_CancelledOrder_IsLeftOut()'],
