@@ -38,7 +38,7 @@ If a subagent cannot start its own subagents, run the workers yourself in the sa
 
 ## Rules
 
-* The fork is public: no company or team details in tracked files. Leave `.claude/` uncommitted.
+* The fork is public: no company or team details in tracked files. Leave `.claude/` as it is.
 * No em dashes, no inventory counts, and never check a human review checkbox.
 * All content is made up, but every skill name, mode, and file path must match the skill files.
 * Keep it cheap to update: a content change edits one stage script.

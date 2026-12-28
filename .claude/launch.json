@@ -1,0 +1,6 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "onboarding", "runtimeExecutable": "node", "runtimeArgs": ["tutorials/hve-onboarding/serve.mjs", "8766"], "port": 8766 }
+  ]
+}
