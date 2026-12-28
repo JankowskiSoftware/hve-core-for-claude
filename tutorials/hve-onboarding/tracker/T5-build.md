@@ -9,6 +9,8 @@
 
 Commits: none yet.
 
+* Verify follow-up: report title and privacy footer follow `weekly-standard`; the hypothesis has its Open Questions table; business wording and small consistency notes fixed.
+
 ## Deviations From The Design
 
 * Skill commands carry the `/hve-core:` prefix, as the design says; `facts-business.md` shows them bare.

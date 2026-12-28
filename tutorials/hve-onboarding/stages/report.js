@@ -8,7 +8,7 @@
   const prompt = '/hve-core:engagement-reporting mode=report Draft an internal weekly-standard Markdown report for this week on orders CSV export #128 and FR-001. No distribution.';
   const consent = 'Yes, use 2027-01-11 to 2027-01-15 and the internal audience in the settings. I authorize WorkIQ to read the shared orders export records. I accept the WorkIQ terms if required.';
   const approval = 'I approve this draft. Save it under reports/ for internal use.';
-  const heading = `# Orders export | Weekly Status Report: Week 2
+  const heading = `# Finance - Orders export | ISE Engagement Status: Week 2
 Friday, January 15 | Status: At Risk
 
 ## Project Description
@@ -35,6 +35,10 @@ FR-001 gives the Finance analyst a monthly CSV download. BG-001: reporting from 
 ## Resources
 - Export request #128: \`https://gitlab.example.com/shop/orders/-/issues/128\`
 - Merge request !42: \`https://gitlab.example.com/shop/orders/-/merge_requests/42\`
+
+---
+[Microsoft Privacy Statement](https://privacy.microsoft.com/PrivacyStatement)
+Microsoft Corporation, One Microsoft Way, Redmond, WA 98052
 `;
 
   return {

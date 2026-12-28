@@ -104,7 +104,7 @@ signoff:
         more: 'Say when you are unsure so Copilot can record an open question. The existing research is enough to start here. If Copilot proposes more research, you decide whether to run it.' },
       { title: 'The file appears', target: `file:${BRD}`, open: BRD, add: [BRD, STATE],
         chat: [
-          ['you', 'The Finance analyst uses it and the Finance lead signs off. Use the order date for the selected month and leave out cancelled orders. Include date, customer and total. It must open in Excel as is and stream a large month, about 5,000 orders. Aim for 10 minutes by June. Leave PDF and scheduled e-mail out.'],
+          ['you', 'The Finance analyst uses it. I am the Finance lead and I sign off. Use the order date for the selected month and leave out cancelled orders. Include date, customer and total. It must open in Excel as is and stream a large month, about 5,000 orders. Aim for 10 minutes by June. Leave PDF and scheduled e-mail out.'],
           ['tool', `Created <code>${BRD}</code> and <code>${STATE}</code>`],
           ['bot', 'The draft is ready to read. Please check FR-001 against the reporting goal.'],
         ],

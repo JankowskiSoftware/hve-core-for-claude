@@ -14,13 +14,13 @@
     theory: {
       title: 'Get work ready before you schedule it',
       text: [
-        'An open ticket can make a good idea look ready before anyone knows how to check it. **Grooming** means reading the ticket and the evidence, then suggesting what to clarify. The backlog skill does this on GitHub only.',
+        'An open ticket can make a good idea look ready before anyone knows how to check it. **Grooming** means reading the ticket and the evidence, then suggesting what to clarify. Copilot’s backlog skill, its set of steps for managing tickets, does this only on GitHub, another site for code and tickets like GitLab.',
         'A **sprint** is a short work period. GitLab uses a **milestone** to group tickets for it. Copilot can show what is already planned, what work depends on other tickets, and what might fit. You decide what to schedule.',
       ],
       flow: ['Open issues', ['Grooming', 'Sprint plan'], 'You decide'],
     },
     links: [['backlog skill', 'docs/reference/skills/backlog.md'], ['Technical Program Manager guide', 'docs/hve-guide/roles/tpm.md']],
-    fork: 'GitLab sprint planning is added in this fork.',
+    fork: 'Sprint planning for GitLab is our addition to the standard HVE Core.',
     files: ['README.md'],
     docs: {
       'README.md': '# Orders\nThe internal web shop for orders.\n## Planning\n- GitLab project: `gitlab.example.com/shop/orders`',

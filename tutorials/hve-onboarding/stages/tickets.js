@@ -45,10 +45,10 @@
         'A ticket gives someone a piece of work they can do and check. Start from the approved **Product Requirements Document (PRD)** so the ticket carries the same promise to Finance.',
         'Review the list for work that is missing or already has a ticket. Then check the **dry run**, a preview of what Copilot will send to GitLab. You give the go-ahead for those exact changes.',
       ],
-      flow: ['PRD', 'Ticket list', 'You approve', 'Dry run', 'GitLab issues', 'Commit the documents'],
+      flow: ['PRD', 'Ticket list', 'You approve', 'Dry run', 'GitLab issues', 'Save the documents in Git'],
     },
     links: [['backlog skill', 'docs/reference/skills/backlog.md'], commitLink, ['Technical Program Manager guide', 'docs/hve-guide/roles/tpm.md']],
-    fork: 'GitLab backlog support is added in this fork.',
+    fork: 'Ticket support for GitLab is our addition to the standard HVE Core.',
     files: [BRD, PRD],
     newFiles: [BRD, PRD],
     docs: {
@@ -166,7 +166,7 @@ ${issueBody.slice(0, -2).map((line) => `<p>${line}</p>`).join('')}
           ['bot', 'Please confirm these GitLab changes, including creation of the guide issue.'],
         ],
         text: 'Read the preview in order and check the GitLab address and project. Then give a separate go-ahead for the changes you see here.',
-        more: 'A dry run is a rehearsal. Copilot stops if a required review is open, it cannot write to the project, a ticket belongs elsewhere or a reference cannot be resolved.' },
+        more: 'Your request used <code>mode=execute run</code>, which applies the reviewed list but shows the dry run first. A dry run is a rehearsal. Copilot stops if a required review is open, it cannot write to the project, a ticket belongs elsewhere or a reference cannot be resolved.' },
       { title: 'Issues in GitLab', target: 'issue_list', open: 'gitlab:issues', add: [LOG],
         chat: [
           ['you', writeApproval],

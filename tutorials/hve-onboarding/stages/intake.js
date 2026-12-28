@@ -114,6 +114,8 @@ Using the export removes the copy step. Less copying should bring down total rep
 ${ASSUMPTIONS.map((assumption) => `- ${assumption}`).join('\n')}
 - ${TRADE_OFF}
 - ${TEST}
+## Open Questions & Resolution Gaps
+| ID | Gap | Why it matters | Owner | Target date (ISO 8601) |
 `,
     },
     steps: [
@@ -173,6 +175,7 @@ ${ASSUMPTIONS.map((assumption) => `- ${assumption}`).join('\n')}
 <p>${METHOD}</p>
 <p><b>Assumptions</b></p><ul>${ASSUMPTIONS.map((assumption) => `<li>${assumption}</li>`).join('')}</ul>
 <p>${TRADE_OFF} ${TEST}</p>
+<p><b>Open Questions &amp; Resolution Gaps</b></p><table><tr><th>ID</th><th>Gap</th><th>Why it matters</th><th>Owner</th><th>Target date (ISO 8601)</th></tr></table>
 <p>The draft passed the evidence checks. The Finance lead and affected people still need to validate the measures and prediction.</p>
 <p>Save this Draft to <code>${HYPOTHESIS}</code>?</p>`],
           ['you', `Yes. Save it as Draft at <code>${HYPOTHESIS}</code>.`],

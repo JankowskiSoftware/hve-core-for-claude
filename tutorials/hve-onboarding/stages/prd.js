@@ -34,6 +34,7 @@ Finance copies orders into a spreadsheet by hand.
 ## Requirements
 - **FR-001:** ${FR}
 - **CON-001:** The file must open in Excel without extra steps.
+- **NFR-001:** A large month (about 5,000 orders) is streamed so the file can be sent as it is written.
 - **AC-001:** ${AC}`,
       [HANDOFF]: `schema_version: BRD_TO_PRD_HANDOFF_V1
 brd:
