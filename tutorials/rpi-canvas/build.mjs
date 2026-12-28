@@ -1,4 +1,4 @@
-// Builds tutorial.html: the real canvas UI plus responses recorded from the real server code.
+// Builds tutorial.html and guided.html: the real canvas UI plus responses recorded from the real server code.
 // cspell:ignore importmap
 import fs from 'node:fs/promises';
 import os from 'node:os';
@@ -78,7 +78,10 @@ function shim(data) {
     names.forEach((name, i) => { stages[name].responses['/api/state'].body.revision += i * 1000; });
     let stage = window.frameElement?.dataset.stage || 'followup';
     // Kept on the frame element so appearance choices survive the tutorial reloading the canvas.
-    let preferences = window.frameElement?.preferences || stages[stage].responses['/api/state'].body.preferences;
+    const storageKey = 'rpi-tour-preferences';
+    let saved = null;
+    try { saved = JSON.parse(localStorage.getItem(storageKey)); } catch { /* storage blocked */ }
+    let preferences = window.frameElement?.preferences || saved || stages[stage].responses['/api/state'].body.preferences;
     let stream = null;
     const reply = ({ status, body }) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 
@@ -89,6 +92,7 @@ function shim(data) {
         if (url === '/api/preferences') {
             preferences = { ...preferences, ...body };
             if (window.frameElement) window.frameElement.preferences = preferences;
+            try { localStorage.setItem(storageKey, JSON.stringify(preferences)); } catch { /* storage blocked */ }
             return reply({ status: 200, body: { preferences } });
         }
         if (url === '/api/source' && source[body.path]) return reply(source[body.path]);
@@ -148,7 +152,7 @@ const canvas = renderShell(await fs.readFile(path.join(uiDir, 'index.html'), 'ut
         `<script type="module">import 'ui/app.mjs';</script>`,
     ].join('\n'));
 
-// Step texts come from steps/*.md; tour.js holds what each step highlights.
+// Step texts come from steps/*.md; common.js holds what each step highlights.
 const md = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
 const blocks = (s) => s.trim().split(/\n\n+/).filter(Boolean).map((b) => (/^[*-] /.test(b)
     ? `<ul>${b.split('\n').map((l) => `<li>${md(l.slice(2))}</li>`).join('')}</ul>`
@@ -162,19 +166,14 @@ for (const file of (await fs.readdir(path.join(here, 'steps'))).sort()) {
         const m = /^(\d\d-\d) (.+)\n+Highlight: (.+)\n\n([\s\S]+)$/.exec(part.trimEnd());
         if (!m) throw new Error(`${file}: bad step "${part.split('\n')[0]}"`);
         const [, id, title, target, text] = m;
-        tour.steps.push({ id, section: tour.sections.length - 1, title: md(title), target: md(target), text: blocks(text) });
+        const [short, more = ''] = text.split(/^More:[ \t]*$/m);
+        tour.steps.push({ id, section: tour.sections.length - 1, title: md(title), target: md(target), text: blocks(short), more: blocks(more) });
     }
 }
-const tourJs = await fs.readFile(path.join(here, 'tour.js'), 'utf8');
+const read = (name) => fs.readFile(path.join(here, name), 'utf8');
+const common = await read('common.js');
 
-const page = `<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>RPI Workflow tutorial</title>
-<style>
-* { box-sizing: border-box; }
+const baseCss = `* { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; }
 body { display: flex; font: 15px/1.5 system-ui, sans-serif; color: #1f2328; background: #fff; }
 #tutorial { flex: none; display: flex; flex-direction: column; min-height: 0; height: 100%; }
@@ -184,31 +183,80 @@ body { display: flex; font: 15px/1.5 system-ui, sans-serif; color: #1f2328; back
 button { font: inherit; font-size: 14px; padding: 4px 10px; border: 1px solid #8c959f; border-radius: 6px; background: #f6f8fa; color: inherit; cursor: pointer; }
 button:disabled { opacity: .45; cursor: default; }
 button:focus-visible, summary:focus-visible { outline: 3px solid #0969da; outline-offset: 1px; }
-#chapters { flex: none; max-height: 40%; overflow: auto; padding: 8px 14px; border-bottom: 1px solid #d0d7de; }
 #chapters summary { cursor: pointer; font-weight: 600; }
 #chapters button { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 2px 8px 2px 18px; }
 #chapters button[aria-current] { background: #0550ae; color: #fff; }
-#step { flex: 1; overflow: auto; padding: 10px 16px; }
 h1 { font-size: 20px; margin: 4px 0 8px; }
 .meta { font-size: 13px; color: #57606a; }
 code { font-size: .9em; background: #eff1f3; border-radius: 4px; padding: 0 3px; overflow-wrap: anywhere; }
 ul { padding-left: 20px; }
-.move { display: flex; gap: 8px; align-items: center; padding: 10px 16px; border-top: 1px solid #d0d7de; }
-.move span { margin-left: auto; font-size: 13px; }
-</style>
+`;
+
+async function write(name, title, css, panel, overlay, script_) {
+    const page = `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${title}</title>
+<style>
+${baseCss}${css}</style>
 </head>
 <body>
 <aside id="tutorial" aria-label="Tutorial">
 <nav id="chapters" aria-label="Chapters"></nav>
-<article id="step" aria-live="polite"></article>
-<div class="move"><button id="prev">Previous</button><button id="next">Next</button><span id="count"></span></div>
+${panel}
 </aside>
 <div id="resize" role="separator" aria-orientation="vertical" aria-label="Tutorial width" tabindex="0"></div>
 <iframe id="canvas" title="RPI Workflow canvas" srcdoc="${canvas.replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"></iframe>
-<script>const D = ${script(JSON.stringify(tour).replace(/</g, '\\u003c'))};
-${script(tourJs)}</script>
+${overlay}<script>const D = ${script(JSON.stringify(tour).replace(/</g, '\\u003c'))};
+${script(common)}
+${script(await read(script_))}</script>
 </body>
 </html>
 `;
-await fs.writeFile(path.join(here, 'tutorial.html'), page);
-console.log(`tutorial.html ${page.length} bytes`);
+    await fs.writeFile(path.join(here, name), page);
+    console.log(`${name} ${page.length} bytes`);
+}
+
+await write('tutorial.html', 'RPI Workflow tutorial', `#chapters { flex: none; max-height: 40%; overflow: auto; padding: 8px 14px; border-bottom: 1px solid #d0d7de; }
+#step { flex: 1; overflow: auto; padding: 10px 16px; }
+.move { display: flex; gap: 8px; align-items: center; padding: 10px 16px; border-top: 1px solid #d0d7de; }
+.move span { margin-left: auto; font-size: 13px; }
+`,
+    `<article id="step" aria-live="polite"></article>
+<div class="move"><button id="prev">Previous</button><button id="next">Next</button><span id="count"></span></div>`, '', 'tour.js');
+
+await write('guided.html', 'RPI Workflow guided tutorial', `#chapters { flex: 1; min-height: 0; overflow: auto; padding: 8px 14px; }
+.move { padding: 10px 16px; border-top: 1px solid #d0d7de; }
+.move button { width: 100%; }
+#chapters button[aria-current] { background: #bc4c00; }
+#glow, #lines, #hint, #pop, #back { position: fixed; }
+#glow { z-index: 1; pointer-events: none; border: 3px solid #e8590c; border-radius: 6px; box-shadow: 0 0 6px 3px #ff922b, 0 0 22px 8px #ff922b99; }
+#lines { z-index: 2; inset: 0; width: 100%; height: 100%; pointer-events: none; fill: none; stroke: #e8590c; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 4px #fff); }
+#line { stroke-dasharray: 10 9; animation: march .5s linear infinite; }
+#tip { animation: pulse .8s ease-in-out infinite alternate; }
+#hint { z-index: 3; pointer-events: none; max-width: 280px; padding: 6px 14px; border-radius: 999px; background: #e8590c; color: #fff; text-align: center; font-weight: 700; box-shadow: 0 4px 14px #0005; }
+#hint small { display: block; font-weight: 400; }
+#pop, #back { z-index: 4; box-shadow: 0 8px 30px #0004; }
+#pop { display: flex; flex-direction: column; background: #fff; border: 2px solid #e8590c; border-radius: 10px; }
+#pop-body { overflow: auto; min-height: 0; padding: 10px 16px 0; }
+#pop h1 { font-size: 18px; margin-right: 28px; }
+#pop .move { display: flex; gap: 8px; align-items: center; border: 0; }
+#pop .move button { width: auto; }
+#pop .move span { margin-left: auto; font-size: 13px; }
+#close { position: absolute; top: 6px; right: 6px; border: 0; background: none; font-size: 20px; line-height: 1; }
+#back { right: 16px; bottom: 16px; background: #e8590c; border-color: #e8590c; color: #fff; font-weight: 700; }
+[hidden] { display: none !important; }
+@keyframes march { to { stroke-dashoffset: -19; } }
+@keyframes pulse { to { stroke-width: 9; } }
+@media (prefers-reduced-motion: reduce) { #line, #tip { animation: none; } }
+`,
+    '<div class="move"><button id="show">Show current step</button></div>',
+    `<div id="glow" aria-hidden="true" hidden></div>
+<svg id="lines" aria-hidden="true" hidden><path id="line"/><path id="tip"/></svg>
+<div id="hint" role="status" hidden></div>
+<div id="pop" role="dialog" aria-labelledby="pop-title" hidden><button id="close" aria-label="Close">×</button><div id="pop-body" aria-live="polite"></div>
+<div class="move"><button id="prev">Back</button><button id="next">Next</button><span id="count"></span></div></div>
+<button id="back" hidden></button>
+`, 'guided.js');

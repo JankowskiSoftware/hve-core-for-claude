@@ -1,45 +1,20 @@
 // Self-check: headless Chrome opens tutorial.html from disk, walks every tutorial step (plus jumps and resizes), then every stage, phase and control.
 // node check.mjs [screenshot-dir]
 import assert from 'node:assert';
-import { spawn } from 'node:child_process';
 import fs from 'node:fs/promises';
-import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { launch, sleep } from './chrome.mjs';
 
-const chromePath = process.env.CHROME ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const file = pathToFileURL(path.join(path.dirname(fileURLToPath(import.meta.url)), 'tutorial.html')).href;
 const shots = process.argv[2];
-const profile = await fs.mkdtemp(path.join(os.tmpdir(), 'rpi-check-'));
-const chrome = spawn(chromePath, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--window-size=1440,900', '--no-first-run', 'about:blank'], { stdio: 'ignore' });
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-const errors = [];
+const { send, errors, close } = await launch();
 try {
-    let port;
-    for (let i = 0; !port && i < 100; i += 1) {
-        await sleep(100);
-        port = (await fs.readFile(path.join(profile, 'DevToolsActivePort'), 'utf8').catch(() => '')).split('\n')[0];
-    }
-    const target = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find((t) => t.type === 'page');
-    const socket = new WebSocket(target.webSocketDebuggerUrl);
-    await new Promise((resolve) => { socket.onopen = resolve; });
-    const pending = new Map();
-    let seq = 0;
-    socket.onmessage = ({ data }) => {
-        const message = JSON.parse(data);
-        if (message.id) return pending.get(message.id)(message);
-        const p = message.params;
-        if (message.method === 'Runtime.exceptionThrown') errors.push(p.exceptionDetails.exception?.description ?? p.exceptionDetails.text);
-        if (message.method === 'Runtime.consoleAPICalled' && p.type === 'error') errors.push(p.args.map((a) => a.value ?? a.description).join(' '));
-        if (message.method === 'Log.entryAdded' && p.entry.level === 'error') errors.push(p.entry.text);
-    };
-    const send = (method, params = {}) => new Promise((resolve) => { const id = ++seq; pending.set(id, resolve); socket.send(JSON.stringify({ id, method, params })); });
     const run = async (code) => {
         const { result } = await send('Runtime.evaluate', { expression: `(async () => { const w = document.getElementById('canvas').contentWindow, d = w.document; const tick = () => new Promise((r) => setTimeout(r, 30)); ${code} })()`, awaitPromise: true, returnByValue: true });
         if (result.exceptionDetails) throw new Error(result.exceptionDetails.exception?.description);
         return result.result.value;
     };
-    for (const method of ['Runtime.enable', 'Log.enable', 'Page.enable']) await send(method);
     await send('Page.navigate', { url: file });
     await sleep(1500);
     const shot = async (name) => {
@@ -177,10 +152,7 @@ try {
     }
     console.log(JSON.stringify(seen));
 } finally {
-    const gone = new Promise((resolve) => chrome.once('exit', resolve));
-    chrome.kill();
-    await gone;
-    await fs.rm(profile, { recursive: true, force: true });
+    await close();
 }
 assert.deepStrictEqual(errors, []);
 console.log('OK: every step, every stage and phase rendered, no console errors');
