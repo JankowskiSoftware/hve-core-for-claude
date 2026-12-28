@@ -52,16 +52,16 @@ Status: verified. Needs: Task 1. Covers: R1, R2, R4, R5, R11, R12. Writes: `trac
 
 ### Task 3: Engine
 
-Status: built. Needs: Task 2. Covers: R2, R4, R5, R7, R8, R12. Writes: `sim.js`, `sim.css`, `index.html`, `paths.js`, `serve.mjs`.
+Status: verified. Needs: Task 2. Covers: R2, R4, R5, R7, R8, R12. Writes: `sim.js`, `sim.css`, `index.html`, `paths.js`, `serve.mjs`.
 
-- [ ] Role and level picker, chapter menu, theory pages, and documentation links work
-- [ ] `paths.js` and `index.html` list every chapter from the design, with a placeholder script where content is missing
-- [ ] One self-check command opens every step of every path at both levels, reports missing targets, and reports documentation links with no matching file under `docs/`
-- [ ] The live canvas stage still works through `node serve.mjs`
+- [x] Role and level picker, chapter menu, theory pages, and documentation links work
+- [x] `paths.js` and `index.html` list every chapter from the design, with a placeholder script where content is missing
+- [x] One self-check command opens every step of every path at both levels, reports missing targets, and reports documentation links with no matching file under `docs/`
+- [x] The live canvas stage still works through `node serve.mjs`
 
 ### Task 4: Shared chapters
 
-Status: todo. Needs: Task 3. Covers: R2, R3, R4, R6, R9, R12. Writes: the `stages/` scripts the design gives this task.
+Status: doing. Needs: Task 3. Covers: R2, R3, R4, R6, R9, R12. Writes: the `stages/` scripts the design gives this task.
 
 - [ ] Chapters match the design and the fact sheet, at both levels
 - [ ] Each has a theory page and documentation links
@@ -69,7 +69,7 @@ Status: todo. Needs: Task 3. Covers: R2, R3, R4, R6, R9, R12. Writes: the `stage
 
 ### Task 5: Business chapters
 
-Status: todo. Needs: Task 3. Covers: R1, R2, R3, R4, R6, R9, R11, R12. Writes: the `stages/` scripts the design gives this task.
+Status: doing. Needs: Task 3. Covers: R1, R2, R3, R4, R6, R9, R11, R12. Writes: the `stages/` scripts the design gives this task.
 
 - [ ] Chapters match the design and the fact sheet, at both levels
 - [ ] Each has a theory page and documentation links
@@ -78,7 +78,7 @@ Status: todo. Needs: Task 3. Covers: R1, R2, R3, R4, R6, R9, R11, R12. Writes: t
 
 ### Task 6: Engineer chapters
 
-Status: todo. Needs: Task 3. Covers: R1, R2, R3, R4, R6, R7, R9, R12. Writes: the `stages/` scripts the design gives this task.
+Status: doing. Needs: Task 3. Covers: R1, R2, R3, R4, R6, R7, R9, R12. Writes: the `stages/` scripts the design gives this task.
 
 - [ ] Chapters match the design and the fact sheet, at both levels
 - [ ] Each has a theory page and documentation links
@@ -86,7 +86,7 @@ Status: todo. Needs: Task 3. Covers: R1, R2, R3, R4, R6, R7, R9, R12. Writes: th
 
 ### Task 7: Tech lead chapters
 
-Status: todo. Needs: Task 3. Covers: R1, R2, R3, R4, R6, R9, R12. Writes: the `stages/` scripts the design gives this task.
+Status: doing. Needs: Task 3. Covers: R1, R2, R3, R4, R6, R9, R12. Writes: the `stages/` scripts the design gives this task.
 
 - [ ] Chapters match the design and the fact sheet, at both levels
 - [ ] Each has a theory page and documentation links
@@ -94,7 +94,7 @@ Status: todo. Needs: Task 3. Covers: R1, R2, R3, R4, R6, R9, R12. Writes: the `s
 
 ### Task 8: UX designer chapters
 
-Status: todo. Needs: Task 3. Covers: R1, R2, R3, R4, R6, R9, R12. Writes: the `stages/` scripts the design gives this task.
+Status: doing. Needs: Task 3. Covers: R1, R2, R3, R4, R6, R9, R12. Writes: the `stages/` scripts the design gives this task.
 
 - [ ] Chapters match the design and the fact sheet, at both levels
 - [ ] Each has a theory page and documentation links
@@ -102,7 +102,7 @@ Status: todo. Needs: Task 3. Covers: R1, R2, R3, R4, R6, R9, R12. Writes: the `s
 
 ### Task 9: Tester chapters
 
-Status: todo. Needs: Task 3. Covers: R1, R2, R4, R6, R9, R12. Writes: the `stages/` scripts the design gives this task.
+Status: doing. Needs: Task 3. Covers: R1, R2, R4, R6, R9, R12. Writes: the `stages/` scripts the design gives this task.
 
 - [ ] Chapters match the design and the fact sheet, at both levels
 - [ ] Each has a theory page and documentation links
