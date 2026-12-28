@@ -28,3 +28,8 @@ From `tutorials/hve-onboarding`: `node check.mjs plan canvas implement review mr
 ## Engine Gap
 
 * `check.mjs` can crash with `EPERM` during cleanup on macOS; a rerun passed.
+
+## Fix After Verification
+
+* `mr` "Commit" follows `git-workflow mode=commit`: confirm the staged set, commit, then show the message; edit or undo comes after.
+* `full-rpi`: AC-001 uses the design wording, and no text mentions a plan follow-up the shown plan lacks.

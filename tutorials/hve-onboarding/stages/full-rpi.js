@@ -23,7 +23,7 @@
     links: [['RPI workflow', 'docs/rpi/README.md'], SKILL],
     files: [PRD, 'src/Orders/OrderRepository.cs', 'src/Orders/OrdersPage.razor', 'src/Orders/OrderEndpoints.cs'],
     docs: {
-      [PRD]: '# Monthly orders export\n- FR-001: Finance can download one chosen month of orders as CSV.\n- AC-001: The download contains only the chosen month and excludes cancelled orders.',
+      [PRD]: '# Monthly orders export\n- FR-001: Finance can download one chosen month of orders as CSV.\n- AC-001: Given March is selected, When Finance presses Download, Then the file holds only March orders, without cancelled ones.',
       [PLAN]: `# Orders CSV export (#128)
 {tasks}
 ## FR-001 and AC-001
@@ -39,7 +39,7 @@
 ## RV-001 (low)
 FR-001: A customer name starting with \`=\` can be read as a formula when the CSV opens in Excel.
 ## Parent Decision Record
-RD-001: Accept RV-001 and route it to Plan and Implement. P03-T01 is complete and the regression test passed.
+RD-001: Accept RV-001 and route it to Plan and Implement. The fix is in and the regression test passed.
 {/}`,
     },
     steps: [
@@ -60,7 +60,7 @@ RD-001: Accept RV-001 and route it to Plan and Implement. P03-T01 is complete an
       { title: 'It ends without commit or publish', target: 'finding', open: REVIEW,
         add: [EXPORT, TESTS, CHANGES, REVIEW, REFINE], newFiles: [EXPORT, TESTS],
         chat: [['tool', 'Wrote the changes, review and refinement logs.'],
-          ['bot', 'Review found RV-001. I added a follow-up to the plan, fixed it in a later Implement pass and verified the regression test. The changes are in your working tree.']],
+          ['bot', 'Review found RV-001. I fixed it in a later Implement pass and verified the regression test. The changes are in your working tree.']],
         text: 'Read RV-001 to see what Review found and what the later Implement pass fixed. The run leaves the work local without a commit, push or publish.',
         more: 'Review records findings. Accepted fixes go back through Plan and Implement, with fresh validation for a local fix. Blockers and required human reviews still pause an automatic run.' },
     ],
