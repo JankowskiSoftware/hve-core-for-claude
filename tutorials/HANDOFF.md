@@ -12,14 +12,14 @@ Get a team productive with HVE Core quickly, without reading the long documentat
 
 ## Done
 
-| Item               | Where                                                 | Notes                                                                                                |
-|--------------------|-------------------------------------------------------|------------------------------------------------------------------------------------------------------|
-| Canvas tutorial    | [rpi-canvas](rpi-canvas/README.md)                    | Sidebar version and guided version with pop-ups and arrows                                           |
-| Tutorial mockups   | [hve-onboarding](hve-onboarding/)                     | Open `index.html`: BRD, RPI on an issue, and merge request stages; awaiting the go-ahead on the look |
-| Claude Code port   | [plugins/claude-code](../plugins/claude-code/)        | Skills, agents, rules, and canvases, plus opening canvases in the browser                            |
-| GitLab backlog     | [backlog skill](../plugins/delivery/skills/backlog/)  | Issues and epics through `glab`; not run against a real server                                       |
-| Open a canvas      | [open-canvas.mjs](../scripts/plugins/open-canvas.mjs) | Opens a canvas without a Copilot session                                                             |
-| Integration branch | `main-copilot`                                        | Holds all of the above                                                                               |
+| Item               | Where                                                 | Notes                                                                                                                                 |
+|--------------------|-------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------|
+| Canvas tutorial    | [rpi-canvas](rpi-canvas/README.md)                    | Sidebar version and guided version with pop-ups and arrows                                                                            |
+| Tutorial mockups   | [hve-onboarding](hve-onboarding/)                     | Open `index.html`: BRD, custom instructions, RPI on an issue, RPI canvas, and merge request stages; awaiting the go-ahead on the look |
+| Claude Code port   | [plugins/claude-code](../plugins/claude-code/)        | Skills, agents, rules, and canvases, plus opening canvases in the browser                                                             |
+| GitLab backlog     | [backlog skill](../plugins/delivery/skills/backlog/)  | Issues and epics through `glab`; not run against a real server                                                                        |
+| Open a canvas      | [open-canvas.mjs](../scripts/plugins/open-canvas.mjs) | Opens a canvas without a Copilot session                                                                                              |
+| Integration branch | `main-copilot`                                        | Holds all of the above                                                                                                                |
 
 ## Decisions
 
@@ -28,6 +28,7 @@ Get a team productive with HVE Core quickly, without reading the long documentat
 * It keeps the guided canvas tutorial's behavior: quick-navigation panel, orange highlight, short pop-up text with "More", Back and Next, and an arrow when the target is off screen.
 * It runs in the stages below. Each shows only the panels and files that exist at that point, carries a role label, and opens on its own.
 * A live guide that follows a real chat is postponed.
+* The canvas stage assumes the canvas works on the dev pod and shows it as a page in the web browser. Its pictures are the screenshots in `docs/docusaurus/static/img/rpi-workflow-canvas/`, linked as `hve-onboarding/img`; redo the highlight coordinates in `stages/canvas.js` when they are retaken.
 
 ## Stages
 
@@ -38,7 +39,9 @@ Get a team productive with HVE Core quickly, without reading the long documentat
 | BRD                     | Business                 | Write and review it             | `docs/project-planning/<name>-brd.md` |
 | PRD                     | Business                 | Turn the BRD into a PRD         | `docs/project-planning/<name>.md`     |
 | Tickets                 | Business, then developer | Split the PRD, check, create    | `handoff.md`, then GitLab issues      |
+| Custom instructions     | Developer                | See repo rules shape an answer  | `.github/` instruction files          |
 | Plan, Implement, Review | Developer                | RPI on one issue                | `.copilot-tracking/` files            |
+| Canvas                  | Developer                | Answer and comment on the plan  | RPI Workflow canvas in the browser    |
 | Merge request           | Developer                | Push, open, merge               | Merge request with pipeline           |
 
 * A "you approve this" stop follows the BRD, the PRD, and the ticket list.
@@ -64,5 +67,6 @@ Get a team productive with HVE Core quickly, without reading the long documentat
 * The `git-workflow` GitLab tool handles merge requests and pipelines but has no approve or merge command; people do both in GitLab. Opening a merge request does not push the branch.
 * That tool needs Python 3.12 or later, `GITLAB_URL`, and a sign-in; see [gitlab.md](../plugins/delivery/skills/git-workflow/references/gitlab.md).
 * GitLab issue creation has not been run against a real server; check it before the tutorial promises it.
+* How a person opens the canvas page from the dev pod has not been tried.
 * The mockup chat is written from the skill files and was not replayed in GitHub Copilot.
 * The mockup look follows screenshots in the official Visual Studio Code documentation; no third-party images are committed.

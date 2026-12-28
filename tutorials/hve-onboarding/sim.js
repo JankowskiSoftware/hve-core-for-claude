@@ -53,6 +53,10 @@ const codeHtml = (doc) => {
   return `<div class="code" data-hl="diff">${lines.map(([cls, t]) => `<div class="ln ${cls}"><i>${cls === 'del' ? '' : ++n}</i><s>${cls === 'add' ? '+' : cls === 'del' ? '-' : ' '}</s>${esc(t) || ' '}</div>`).join('')}</div>`;
 };
 
+// A picture with highlight targets placed over it.
+const shot = ({ img, size: [W, H], width = 1200, spots }) => `<div class="shot" style="max-width:${width}px;aspect-ratio:${W}/${H}"><img src="${img}" alt="Picture of the RPI Workflow canvas">${
+  Object.entries(spots).map(([k, [l, t, w, h]]) => `<span data-hl="${k}" style="left:${l / W * 100}%;top:${t / H * 100}%;width:${w / W * 100}%;height:${h / H * 100}%"></span>`).join('')}</div>`;
+
 const base = (path) => path.split('/').pop();
 const icon = (name) => {
   const [mark, color] = { md: ['M↓', '#0f6cbd'], cs: ['C#', '#388a34'], razor: ['@', '#8250df'], json: ['{}', '#b08800'] }[name.split('.').pop()] || ['≡', '#666'];
@@ -91,16 +95,21 @@ function show() {
   const files = [...new Set([...stage.files, ...past.flatMap((s) => s.add || [])])];
   const fresh = [...(stage.newFiles || []), ...past.flatMap((s) => [...(s.add || []).filter((p) => p.startsWith('.copilot') || p.startsWith('docs/')), ...(s.newFiles || [])])];
   const path = past.findLast((s) => s.open).open; // a step without `open` keeps the previous file
-  const web = path.startsWith('gitlab:'), doc = stage.docs[path] || '', side = step.side || 'explorer';
+  const web = /^(gitlab|canvas):/.test(path), doc = stage.docs[path] || '', side = step.side || 'explorer';
 
+  const changed = $('#view').dataset.v !== `${stage.id}:${path}`;
+  $('#view').dataset.v = `${stage.id}:${path}`;
   $('#web').hidden = !web;
-  if (web) {
+  $('#web').classList.toggle('canvas', !!doc.img);
+  if (doc.img) {
+    $('#url').textContent = 'localhost  ·  RPI Workflow canvas';
+    $('#glmain').innerHTML = shot(doc);
+    if (changed) $('#glmain').scrollTop = 0;
+  } else if (web) {
     $('#url').textContent = `gitlab.example.com/shop/orders/-/${path === 'gitlab:mr' ? 'merge_requests/42' : 'issues/128'}`;
     $('#glmain').innerHTML = doc;
     document.querySelector('.glside').innerHTML = `orders<br><br>${['Code', 'Issues', 'Merge requests', 'Pipelines'].map((t) => (t === (path === 'gitlab:mr' ? 'Merge requests' : 'Issues') ? `<b>${t}</b>` : t)).join('<br>')}`;
   }
-  const changed = $('#view').dataset.v !== `${stage.id}:${path}`;
-  $('#view').dataset.v = `${stage.id}:${path}`;
   if (!web) {
     $('#tab').innerHTML = `${icon(base(path))}${base(path)} <span aria-hidden="true">×</span>`;
     $('#crumbs').textContent = path.split('/').join('  ›  ');
