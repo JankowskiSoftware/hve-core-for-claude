@@ -36,7 +36,7 @@ The only record of what to do and what is done. [PLAN.md](PLAN.md) describes the
 
 ### Task 1: Facts per path
 
-Status: todo. Needs: none. Covers: R3, R9, R12. Writes: `tracker/facts-<path>.md`.
+Status: built. Needs: none. Covers: R3, R9, R12. Writes: `tracker/facts-<path>.md`.
 
 - [ ] A fact sheet for the shared start and for each path: skills, modes, prompts, and files produced
 - [ ] Every fact names its source file under `docs/` or `plugins/`
