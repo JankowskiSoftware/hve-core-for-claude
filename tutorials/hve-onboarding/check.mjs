@@ -3,11 +3,12 @@
 // `node check.mjs [chapter ...]` limits it to the named chapters. Needs Node.js 22.15 or later.
 import { fork, spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { readFile, stat } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { Script } from 'node:vm';
 import { launch, sleep } from '../rpi-canvas/chrome.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -63,9 +64,11 @@ async function check(serve, { send, errors }) {
     };
 
     // Each level gets its own server: answers sent to the live canvas at one level would hide targets at the other.
+    let address;
     async function load() {
         await deadline(send('Page.navigate', { url: 'about:blank' }), 'navigation timed out'); // lets go of the old server
-        const { result } = await deadline(send('Page.navigate', { url: await serve() }), 'navigation timed out');
+        address = await serve();
+        const { result } = await deadline(send('Page.navigate', { url: address }), 'navigation timed out');
         if (result.errorText) throw new Error(result.errorText);
         try {
             for (let i = 0; i < 100; i += 1) {
@@ -87,6 +90,8 @@ async function check(serve, { send, errors }) {
     async function visit(where, step) {
         try {
             const hash = JSON.stringify('#' + where);
+            // Navigating sets the hash first: Chrome drops history.replaceState calls from a page that makes many.
+            await deadline(send('Page.navigate', { url: `${address}#${where}` }), 'navigation timed out');
             const visible = await evaluate(`(async () => {
                 await window.tutorial.open(${hash});
                 if (location.hash !== ${hash}) return false;
@@ -152,7 +157,20 @@ async function check(serve, { send, errors }) {
     }
 }
 
+function checkSyntax() {
+    for (const name of readdirSync(path.join(here, 'stages'))) {
+        if (!name.endsWith('.js')) continue;
+        try {
+            new Script(readFileSync(path.join(here, 'stages', name), 'utf8'), { filename: name });
+        } catch (error) {
+            const line = error.stack.split('\n', 1)[0].split(':').pop();
+            problem(`stages/${name}`, `line ${line}: ${error.message}`);
+        }
+    }
+}
+
 async function run() {
+    checkSyntax();
     let server;
     let stopped;
     let browser;
@@ -203,7 +221,7 @@ if (process.send) {
         try {
             process.kill(-worker.pid, 'SIGKILL');
         } catch (error) {
-            if (error.code !== 'ESRCH') throw error;
+            if (!['ESRCH', 'EPERM'].includes(error.code)) throw error; // macOS: EPERM once only zombies are left
         }
     };
     process.once('exit', () => {

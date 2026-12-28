@@ -11,8 +11,6 @@
 * `serve.mjs`: removes its temporary directory when it stops.
 * `tracker/design.md`: Task 2 verify notes applied.
 
-Commits: none yet.
-
 ## Self-Check
 
 From `tutorials/hve-onboarding`: `node check.mjs` for everything, `node check.mjs plan review` for chosen chapters. A named placeholder fails.
@@ -24,5 +22,9 @@ From `tutorials/hve-onboarding`: `node check.mjs` for everything, `node check.mj
 
 ## Not Checked
 
-* Real browsers other than headless Chrome, touch devices, screen readers.
-* Documentation links on the public site.
+* Real browsers other than headless Chrome, touch devices, screen readers, documentation links on the public site.
+
+## Later Fixes
+
+* `check.mjs`: ignores `EPERM` when stopping, names a stage script with a syntax error, and navigates before each open so Chrome does not drop `history.replaceState`.
+* `sim.js`, `sim.css`: each step scrolls its target into view; the narrow pop-up stays docked while the arrow shows; canvas scrolling uses the canvas panes; chat messages no longer slide, so the ring lines up; `FR-001` matches whole ids only.

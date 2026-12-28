@@ -116,10 +116,10 @@ const docLink = ([title, path], arrow = '') => {
 function trace(root) {
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), matches = [];
   while (walker.nextNode()) {
-    if (walker.currentNode.data.includes('FR-001')) matches.push(walker.currentNode);
+    if (/\bFR-001\b/.test(walker.currentNode.data)) matches.push(walker.currentNode);
   }
   for (const node of matches) {
-    const [first, ...rest] = node.data.split('FR-001');
+    const [first, ...rest] = node.data.split(/\bFR-001\b/);
     node.replaceWith(first, ...rest.flatMap((text) => {
       const mark = document.createElement('mark');
       mark.className = 'trace';
@@ -227,11 +227,13 @@ function show() {
   $('#next').textContent = n === steps.length ? 'Next chapter' : 'Next';
   selectPane(targetPane());
 
-  // The chat follows the newest message; everything else is the learner's to scroll.
+  // The chat follows the newest message, then every pane brings the step's target into view.
   const chat = $('#chat'), first = chat.querySelector('.fresh');
   if (first) chat.scrollTop += first.getBoundingClientRect().top - chat.getBoundingClientRect().top - 8;
   if (live) return prepare(step, stage.id, n, turn);
   if (!target()) console.error(`Missing target "${step.target}" in ${stage.id} step ${n}`);
+  place(); // sizes the docked pop-up before scrolling
+  target()?.scrollIntoView({ block: 'nearest' });
   place();
 }
 
@@ -377,11 +379,11 @@ function place() {
   // Inside the canvas frame, positions are moved by where the frame sits.
   const o = inCanvas() ? frame().getBoundingClientRect() : { x: 0, y: 0 };
   const moved = (e) => { const b = e.getBoundingClientRect(); return new DOMRect(b.x + o.x, b.y + o.y, b.width, b.height); };
-  const r = moved(el), box = el.closest(inCanvas() ? '.doc-body, .steer-body' : '.scroll');
+  const r = moved(el), box = el.closest(inCanvas() ? '.document, .navigator, .steer' : '.scroll');
   const a = box ? moved(box) : inCanvas() ? o : document.documentElement.getBoundingClientRect(), top = Math.max(a.top, 0), bottom = Math.min(a.bottom, innerHeight);
   const down = r.bottom > bottom + 4 && r.top > top + (bottom - top) / 3, up = r.top < top - 4 && r.bottom < bottom - (bottom - top) / 3;
   if (down || up) {
-    pop.hidden = true;
+    pop.hidden = !matchMedia('(max-width: 800px)').matches; // a docked pop-up covers nothing, so it stays
     const x = a.left + a.width / 2, tip = down ? bottom - 10 : top + 10, from = down ? tip - 90 : tip + 90;
     hint.hidden = false; lines.removeAttribute('hidden');
     hint.textContent = down ? 'Scroll down ↓' : 'Scroll up ↑';

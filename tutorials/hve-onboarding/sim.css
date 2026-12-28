@@ -151,7 +151,8 @@ input, select { font: inherit; accent-color: #e8590c; }
 .move { display: flex; gap: 8px; } #more { margin-left: auto; } #next, #start { background: #e8590c; border-color: #e8590c; color: #fff; font-weight: 700; }
 mark.trace { background: #fff1a8; color: inherit; border-radius: 3px; box-shadow: 0 0 0 1px #e8c33a; white-space: nowrap; }
 @keyframes march { to { stroke-dashoffset: -19; } }
-@keyframes in { from { opacity: 0; transform: translateY(8px); } }
+@keyframes in { from { opacity: 0; } } /* no movement: the ring is placed while this runs */
+[data-hl] { scroll-margin: 8px; }
 @media (prefers-reduced-motion: reduce) { #lines, .msg.fresh { animation: none; } }
 @media (max-width: 1100px) { #nav { width: 170px; } #win { grid-template-columns: 44px 180px minmax(0, 1fr) 270px; } }
 @media (max-width: 800px) {
