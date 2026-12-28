@@ -45,13 +45,13 @@ document.body.innerHTML = `<main id="picker" class="scroll" aria-labelledby="pic
 <div class="move"><button id="prev">Back</button><button id="next">Next</button><button id="more">More</button></div></div>`;
 
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
-const inline = (s) => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
+const inline = (s) => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/\[([^\]]+)\]\(https?:[^)]*\)/g, '<u>$1</u>');
 
 // Markdown preview, only what the stage files use. {name} ... {/} marks a highlight target.
 function markdown(text) {
   let front = false;
   return text.split('\n').map((line, i) => {
-    if (line === '---') { front = i === 0; return front ? '<pre class="front">' : '</pre>'; }
+    if (line === '---') { const end = front; front = i === 0; return end ? '</pre>' : front ? '<pre class="front">' : '<hr>'; }
     if (front) return `${esc(line)}\n`;
     let m;
     if (line === '{/}') return '</div>';
