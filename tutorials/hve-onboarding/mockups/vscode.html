@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>VS Code look-alike</title><link rel="stylesheet" href="tour.css">
+<style>
+main { flex: 1; min-width: 0; display: grid; grid-template-columns: 46px 200px minmax(0, 1fr) 350px; grid-template-rows: auto minmax(0, 1fr) 24px; background: #1f1f1f; color: #ccc; }
+.title { grid-column: 1 / -1; text-align: center; font-size: 13px; padding: 4px; background: #181818; border-bottom: 1px solid #333; }
+.activity { background: #181818; text-align: center; font-size: 20px; line-height: 2.4; border-right: 1px solid #333; }
+.side, .right { background: #181818; display: flex; flex-direction: column; min-height: 0; border-right: 1px solid #333; }
+.head { padding: 6px 12px; font-size: 12px; font-weight: 700; letter-spacing: .04em; }
+.f { padding: 1px 8px 1px 12px; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .f.dir { color: #888; } .f.on { background: #37373d; color: #fff; } .f.new { color: #73c991; }
+.editor { display: flex; flex-direction: column; min-height: 0; min-width: 0; }
+.tabs { background: #181818; font-size: 13px; } .tabs span { display: inline-block; padding: 6px 14px; background: #1f1f1f; border-top: 2px solid #e8590c; color: #fff; }
+.editor .scroll { flex: 1; } .right .chat { flex: 1; font-size: 14px; }
+.input { margin: 8px 12px; padding: 6px 10px; border: 1px solid #555; border-radius: 6px; color: #888; font-size: 13px; }
+.status { grid-column: 1 / -1; background: #0078d4; color: #fff; font-size: 12px; padding: 2px 12px; }
+.meta { color: #999; } u { color: #4daafc; }
+</style></head><body>
+<main><div class="title">orders — dev pod — Visual Studio Code</div><div class="activity" aria-hidden="true">🗎<br>⌕<br>⑂<br>💬</div>
+<div class="side"><div class="head">EXPLORER</div><div class="scroll" id="tree"></div></div>
+<div class="editor"><div class="tabs"><span id="tab"></span></div><div class="scroll" id="view"></div></div>
+<div class="right"><div class="head">CHAT</div><div class="scroll chat"></div><div class="input">Type / for skills</div></div>
+<div class="status">⑂ feature/128-orders-csv</div></main>
+<script src="tour.js"></script><script>
+start(({ step, at, chat }) => {
+  const $ = (s) => document.querySelector(s), view = $('#view'), changed = view.dataset.v !== step.view;
+  view.dataset.v = step.view; view.innerHTML = VIEWS[step.view].html(); if (changed) view.scrollTop = 0;
+  $('#tab').textContent = VIEWS[step.view].file; $('.chat').innerHTML = chat;
+  const seen = new Set();
+  $('#tree').innerHTML = FILES.filter((p) => fileVisible(p, at)).sort().flatMap((p) => p.split('/').map((name, d, all) => {
+    const key = all.slice(0, d + 1).join('/'); if (seen.has(key)) return ''; seen.add(key);
+    const file = d === all.length - 1;
+    return `<div class="f ${file ? '' : 'dir'} ${file && name === VIEWS[step.view].file ? 'on' : ''} ${file && p.startsWith('.') ? 'new' : ''}" style="padding-left:${12 + d * 10}px" title="${name}">${file ? '' : '▾ '}${name}</div>`;
+  })).join('');
+});
+</script></body></html>

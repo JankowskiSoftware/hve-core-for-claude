@@ -1,5 +1,11 @@
 # HVE Core Agent Instructions
 
+## This Fork
+
+This clone of `microsoft/hve-core` is maintained with Claude Code to introduce HVE Core to a team that works in Visual Studio Code with GitHub Copilot, so onboarding material targets that setup, not Claude Code.
+
+`main-copilot` is the integration branch: branch from it and merge into it. `main` mirrors upstream. Read [tutorials/HANDOFF.md](tutorials/HANDOFF.md) before continuing that work, and update it when the status or the plan changes. The fork is public, so keep company and team details out of tracked files.
+
 Repository-wide invariants for any AI coding agent operating in `microsoft/hve-core`. Read applicable file-scoped rules under `.github/instructions/` before editing matching files.
 
 ## Priority Rules

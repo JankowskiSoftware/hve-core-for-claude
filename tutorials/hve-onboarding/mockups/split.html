@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Chat and files</title><link rel="stylesheet" href="tour.css">
+<style>
+main { flex: 1; min-width: 0; display: grid; grid-template-columns: 2fr 3fr; grid-template-rows: auto minmax(0, 1fr); }
+header { padding: 8px 14px; font-weight: 600; border-bottom: 1px solid #d0d7de; background: #f6f8fa; }
+.chat { border-right: 1px solid #d0d7de; }
+#tabs { display: flex; gap: 4px; flex-wrap: wrap; } .tab { padding: 0 10px; border-radius: 6px; font-weight: 400; color: #6e7781; } .tab.on { background: #fff; border: 1px solid #d0d7de; color: #1f2328; font-weight: 600; }
+</style></head><body>
+<main><header>Copilot Chat</header><header id="tabs"></header><section class="scroll chat"></section><section class="scroll" id="view"></section></main>
+<script src="tour.js"></script><script>
+start(({ step, chat }) => {
+  document.querySelector('.chat').innerHTML = chat;
+  const view = document.querySelector('#view'), changed = view.dataset.v !== step.view;
+  view.dataset.v = step.view; view.innerHTML = VIEWS[step.view].html(); if (changed) view.scrollTop = 0;
+  document.querySelector('#tabs').innerHTML = Object.entries(VIEWS).map(([k, v]) => `<span class="tab ${k === step.view ? 'on' : ''}">${v.file}</span>`).join('');
+});
+</script></body></html>
