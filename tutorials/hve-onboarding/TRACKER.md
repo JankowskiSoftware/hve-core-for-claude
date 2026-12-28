@@ -102,7 +102,7 @@ Status: built. Needs: Task 3. Covers: R1, R2, R3, R4, R6, R9, R12. Writes: the `
 
 ### Task 9: Tester chapters
 
-Status: doing. Needs: Task 3. Covers: R1, R2, R4, R6, R9, R12. Writes: the `stages/` scripts the design gives this task.
+Status: built. Needs: Task 3. Covers: R1, R2, R4, R6, R9, R12. Writes: the `stages/` scripts the design gives this task.
 
 - [ ] Chapters match the design and the fact sheet, at both levels
 - [ ] Each has a theory page and documentation links
