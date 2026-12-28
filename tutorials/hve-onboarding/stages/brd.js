@@ -39,6 +39,12 @@ Finance copies each month's orders into a spreadsheet by hand. A download on the
 
   return {
     id: 'brd', label: 'Write the BRD', role: 'Business', branch: 'main',
+    theory: {
+      title: 'What and why, not how',
+      text: ['A **BRD** says what the business needs and why. You answer questions, Copilot writes the file, and you approve it.'],
+      flow: ['Problem', 'Discover', 'Define FR-001', 'You approve'],
+    },
+    links: [['requirements skill', 'docs/reference/skills/requirements.md'], ['Business Program Manager guide', 'docs/hve-guide/roles/business-program-manager.md']],
     files: ['docs/README.md', 'src/Orders/OrdersPage.razor', 'src/Orders/OrderRepository.cs', 'README.md'],
     docs: {
       'README.md': '# Orders\nThe internal web shop for orders.\n## Folders\n- `src/` the application\n- `docs/` documentation',
@@ -49,10 +55,10 @@ Finance copies each month's orders into a spreadsheet by hand. A download on the
       { title: 'This is your workspace', target: 'chatbox', open: 'README.md',
         text: 'Files on the left, the open file in the middle, <b>Copilot Chat</b> on the right. You only need to type in the chat.',
         more: 'No coding here. Copilot writes files; you read them and say what to change.' },
-      { title: 'Say what you need', target: 'chatbox', input: '/requirements mode=brd Finance copies orders into a spreadsheet by hand every month.',
+      { title: 'Say what you need', target: 'chatbox', open: 'README.md', input: '/requirements mode=brd Finance copies orders into a spreadsheet by hand every month.',
         text: 'Type <code>/requirements mode=brd</code> and describe the problem in your own words.',
         more: '<b>BRD</b> means Business Requirements Document: what the business needs and why, not how to build it.' },
-      { title: 'Answer the questions', target: 'ask', add: [STATE],
+      { title: 'Answer the questions', target: 'ask', open: 'README.md', add: [STATE],
         chat: [['you', '<code>/requirements mode=brd</code> Finance copies orders into a spreadsheet by hand every month.'],
           ['tool', 'Read <b>brd/workflow.md</b>'],
           ['bot', '<div class="caution"><b>Caution</b> This agent is an assistive tool only. It does not provide business approval… <u>read all</u></div>'],

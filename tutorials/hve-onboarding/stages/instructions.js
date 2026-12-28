@@ -8,6 +8,12 @@
 
   return {
     id: 'instructions', label: 'Custom instructions', role: 'Developer', branch: 'main',
+    theory: {
+      title: 'Rules shape answers',
+      text: ['**Repository rules** and **file rules** join your request. You do not repeat them.'],
+      flow: [['Repository rules', 'File rules'], 'Your request', 'Answer follows both'],
+    },
+    links: [['Setup', 'docs/hve-guide/lifecycle/setup.md'], ['hve-builder skill', 'docs/reference/skills/hve-builder.md']],
     files: [REPO, CSHARP, CODE, 'src/Orders/OrderRepository.cs', 'src/Orders/Orders.csproj', 'tests/Orders.Tests/OrderEndpointsTests.cs', 'README.md'],
     docs: {
       [REPO]: `# Orders: instructions for Copilot
@@ -44,7 +50,7 @@ applyTo: "**/*.cs"
       { title: 'Rules for some files', target: 'diff', open: CSHARP,
         text: '<code>applyTo</code> limits a file to matching paths. These rules join in when Copilot works on C# files.',
         more: 'Such files live in <code>.github/instructions/</code>. To add one, run <code>Chat: Open Customizations</code> and choose Instructions.' },
-      { title: 'Ask as usual', target: 'chatbox', input: 'Add an endpoint that returns one order by id',
+      { title: 'Ask as usual', target: 'chatbox', open: CSHARP, input: 'Add an endpoint that returns one order by id',
         text: 'No command and no reminder of the rules. Just ask for what you need.',
         more: 'The same request works for everyone who opens this repo.' },
       { title: 'See what was used', target: 'refs', open: CODE,

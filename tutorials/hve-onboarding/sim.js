@@ -1,6 +1,10 @@
-// cspell:ignore ptext pmore emsp ensp sidehead chatpane chathead inputbox chatbox webbar glside glmain
+// cspell:ignore ptext pmore emsp ensp sidehead chatpane chathead inputbox chatbox webbar glside glmain noopener contenteditable
 // Draws Visual Studio Code with Copilot Chat from the stage scripts in stages/, and runs the tour over it.
-const stages = window.STAGES.map((make) => make());
+const stages = Object.fromEntries(window.STAGES.map((make) => {
+  const stage = make();
+  return [stage.id, stage];
+}));
+const { shared, roles } = window.PATHS;
 const $ = (s) => document.querySelector(s);
 const svg = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
 const ICONS = {
@@ -11,19 +15,33 @@ const ICONS = {
   ext: svg('M4 9h6v6H4zM4 15h6v6H4zM10 15h6v6h-6zM14 3h6v6h-6z'),
 };
 
-document.body.innerHTML = `<nav id="nav" aria-label="Steps"><div id="stages"></div><div id="steps"></div><button id="show">Show current step</button></nav>
+const levels = (name) => `<fieldset><legend>Level</legend><label><input type="radio" name="${name}" value="simple" checked> Simple</label>
+<label><input type="radio" name="${name}" value="full"> Full</label></fieldset>`;
+const panes = { explorer: 'Explorer', editor: 'Editor', chat: 'Chat' };
+
+document.body.innerHTML = `<main id="picker" class="scroll" aria-labelledby="pick-title" hidden>
+  <h1 id="pick-title">Choose your role</h1>${levels('pick-level')}
+  ${Object.entries(roles).map(([id, { label, about }]) => `<button data-role="${id}"><b>${label}</b><br>${about}</button>`).join('')}
+</main>
+<nav id="nav" aria-label="Tutorial">
+  <button id="menu" aria-expanded="false" aria-controls="menu-body">Menu</button>
+  <div id="menu-body"><label>Role <select id="role">${Object.entries(roles).map(([id, { label }]) => `<option value="${id}">${label}</option>`).join('')}</select></label>
+  ${levels('level')}<div id="stages" class="scroll"></div><button id="show">Show current step</button></div>
+</nav>
 <main id="win">
-  <header class="title"><span class="menus">File&emsp;Edit&emsp;Selection&emsp;View&emsp;Go&emsp;Run&emsp;Terminal&emsp;Help</span><span class="search">orders [Dev Container]</span></header>
+  <header class="title"><span class="menus">File&emsp;Edit&emsp;Selection&emsp;View&emsp;Go&emsp;Run&emsp;Terminal&emsp;Help</span><span class="search">orders [Dev Container]</span>
+  <div id="panes" role="group" aria-label="Workbench pane">${Object.entries(panes).map(([id, label]) => `<button data-pane="${id}">${label}</button>`).join('')}</div></header>
   <div class="activity">${Object.entries(ICONS).map(([k, v]) => `<span data-view="${k}">${v}</span>`).join('')}</div>
   <aside class="side"><div class="head" id="sidehead"></div><div class="scroll" id="side"></div></aside>
   <section class="editor"><div class="tabs"><span id="tab"></span></div><div class="crumbs" id="crumbs"></div><div class="scroll" id="view"></div></section>
   <aside class="chatpane"><div class="head chathead"><b>CHAT</b><span aria-hidden="true">＋ ⚙ ⋯</span></div><div class="scroll" id="chat"></div>
     <div class="inputbox" data-hl="chatbox"><div id="input"></div><div class="tools"><span>＋</span><span>Agent ⌄</span><span>Auto ⌄</span><span class="send">➤</span></div></div></aside>
   <section class="web" id="web"><div class="webbar"><span>←&ensp;→&ensp;⟳</span><span class="url" id="url"></span></div><div class="gl"><div class="glside"></div><div class="scroll glmain" id="glmain"></div></div><iframe id="canvas" title="RPI Workflow canvas"></iframe></section>
+  <section id="theory" class="scroll" hidden></section>
   <footer class="status"><span class="remote">⧉ Dev Container</span><span id="branch"></span><span>⊗ 0 ⚠ 0</span><span class="right">UTF-8&emsp;LF&emsp;Copilot</span></footer>
 </main>
 <div id="glow" hidden></div><svg id="lines" hidden><path/></svg><div id="hint" role="status" hidden></div>
-<div id="pop" role="dialog" aria-labelledby="pt"><button id="close" aria-label="Close">×</button><p class="count" id="count"></p><h1 id="pt"></h1><p id="ptext"></p><p id="pmore" hidden></p>
+<div id="pop" role="dialog" aria-labelledby="pt" aria-live="polite" hidden><button id="close" aria-label="Close">×</button><p class="count" id="count"></p><h1 id="pt"></h1><p id="ptext"></p><p id="pmore" hidden></p><p id="step-docs" hidden></p>
 <div class="move"><button id="prev">Back</button><button id="next">Next</button><button id="more">More</button></div></div>`;
 
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
@@ -82,67 +100,143 @@ const chatHtml = (msgs, fresh) => msgs.length ? msgs.map(([who, html], i) => {
   return `<div class="msg ${cls}">${label}<div class="body">${html}</div></div>`;
 }).join('') : '<div class="empty">✦<br><b>Build with Agent</b><br>AI responses may be inaccurate.</div>';
 
-// Tour
-let si = Math.max(0, stages.findIndex((s) => `#${s.id}` === location.hash.split('/')[0])), n = (+location.hash.split('/')[1] || 1) - 1, open = true;
-const pop = $('#pop'), glow = $('#glow'), hint = $('#hint'), lines = $('#lines');
+let role, level, chapters, chapter, stage, steps, step, n, tourOpen, turn = 0;
+const pop = $('#pop'), glow = $('#glow'), hint = $('#hint'), lines = $('#lines'), win = $('#win');
+const chapterId = (id) => id.replace(/^\+/, '');
+const visible = (list) => list.filter((id) => level === 'full' || !id.startsWith('+'));
+const rolePath = () => [...shared, ...roles[role].chapters];
+const visibleSteps = (chapter) => (chapter.placeholder ? [] : chapter.steps || []).filter((s) => level === 'full' || !s.full);
+const hashFor = (id, number = 0) => `#${role}/${level}/${id}/${number}`;
+const fullBadge = (full) => full ? ' <small class="badge">Full</small>' : '';
+const docLink = ([title, path], arrow = '') => {
+  const url = path.replace(/(^|\/)README\.md$/, '$1').replace(/\.md$/, '');
+  return `<a href="${new URL(url, window.DOCS_BASE)}" target="_blank" rel="noopener">${esc(title)}${arrow}</a>`;
+};
+
+function trace(root) {
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), matches = [];
+  while (walker.nextNode()) {
+    if (walker.currentNode.data.includes('FR-001')) matches.push(walker.currentNode);
+  }
+  for (const node of matches) {
+    const [first, ...rest] = node.data.split('FR-001');
+    node.replaceWith(first, ...rest.flatMap((text) => {
+      const mark = document.createElement('mark');
+      mark.className = 'trace';
+      mark.textContent = 'FR-001';
+      return [mark, text];
+    }));
+  }
+}
+
+function diagram(flow, back) {
+  const box = (node) => {
+    const [label, ...notes] = node.split('\n');
+    return `<span>${inline(label)}${notes.length ? `<small>${inline(notes.join(' '))}</small>` : ''}</span>`;
+  };
+  return `<div class="diagram"><ol class="flow">${flow.map((node) => `<li>${(Array.isArray(node) ? node : [node]).map(box).join('')}</li>`).join('')}</ol>
+    ${back ? `<p class="flow-back">↰ ${esc(back)}</p>` : ''}</div>`;
+}
+
+function showTheory() {
+  const theory = $('#theory'), { title = stage.label, text = [], flow, back } = stage.theory || {};
+  const links = stage.links || [];
+  theory.innerHTML = `<div class="tabs"><span>${icon('theory.md')}${esc(stage.label)}</span></div>
+    <div class="doc"><p class="where">${esc(roles[role].label)} · ${esc(stage.label)}</p>
+    <h1 tabindex="-1">${esc(title)}</h1>
+    ${stage.placeholder ? '<p>Content not written yet</p>' : text.map((p) => `<p>${inline(p)}</p>`).join('')}
+    ${flow?.length ? diagram(flow, back) : ''}
+    ${stage.fork ? `<p class="fork">${inline(stage.fork)}</p>` : ''}
+    ${links.length ? `<h2>Read more</h2><ul>${links.map((link) => `<li>${docLink(link)}</li>`).join('')}</ul>` : ''}
+    <div class="move"><button id="theory-back" ${chapter === 0 ? 'disabled' : ''}>Back</button>
+    <button id="start" ${!steps.length && chapter === chapters.length - 1 ? 'disabled' : ''}>${steps.length ? 'Start walkthrough' : 'Next chapter'}</button></div></div>`;
+  trace(theory);
+  theory.scrollTop = 0;
+  theory.querySelector('h1').focus({ preventScroll: true });
+}
+
+function showMenu() {
+  $('#role').value = role;
+  $(`[name="level"][value="${level}"]`).checked = true;
+  const section = (label, list) => `<h2>${esc(label)}</h2>${visible(list).map((id) => {
+    const key = chapterId(id), current = key === stage.id;
+    return `<button data-chapter="${key}" ${current ? 'aria-current="page"' : ''}>${esc(stages[key].label)}${fullBadge(id.startsWith('+'))}</button>
+      ${current ? `<div id="steps">
+        <button data-k="0" ${n === 0 ? 'aria-current="step"' : ''}>Theory</button>
+        ${steps.map((s, k) => `<button data-k="${k + 1}" ${k + 1 === n ? 'aria-current="step"' : ''}>${k + 1}. ${esc(s.title)}${fullBadge(level === 'full' && s.full)}</button>`).join('')}</div>` : ''}`;
+  }).join('')}`;
+  $('#stages').innerHTML = section('Shared start', shared) + section(roles[role].label, roles[role].chapters);
+  $('#show').disabled = !step;
+}
+
+function selectPane(pane) {
+  win.dataset.pane = pane;
+  $('#panes').querySelectorAll('button').forEach((el) => el.setAttribute('aria-pressed', el.dataset.pane === pane));
+}
+
+function targetPane() {
+  const el = target();
+  return el?.closest('.chatpane') ? 'chat' : el?.closest('.side') ? 'explorer' : 'editor';
+}
 
 function show() {
-  const stage = stages[si], steps = stage.steps, step = steps[n], past = steps.slice(0, n + 1);
-  const files = [...new Set([...stage.files, ...past.flatMap((s) => s.add || [])])];
+  const past = steps.slice(0, n);
+  const files = [...new Set([...(stage.files || []), ...past.flatMap((s) => s.add || [])])];
   const fresh = [...(stage.newFiles || []), ...past.flatMap((s) => [...(s.add || []).filter((p) => p.startsWith('.copilot') || p.startsWith('docs/')), ...(s.newFiles || [])])];
-  const path = past.findLast((s) => s.open).open; // a step without `open` keeps the previous file
-  const web = /^(gitlab|canvas):/.test(path), doc = stage.docs[path] || '', side = step.side || 'explorer';
+  const path = past.findLast((s) => s.open)?.open || files[0] || '';
+  const web = /^(gitlab|canvas):/.test(path), doc = stage.docs?.[path] || '', side = step.side || 'explorer';
 
   const changed = $('#view').dataset.v !== `${stage.id}:${path}`;
   $('#view').dataset.v = `${stage.id}:${path}`;
   $('#web').hidden = !web;
+  win.classList.toggle('web-open', web);
   const live = path === 'canvas:';
   $('#web').classList.toggle('canvas', live);
   if (live) {
     $('#url').textContent = 'localhost  ·  RPI Workflow canvas';
-    openCanvas();
   } else if (web) {
-    $('#url').textContent = `gitlab.example.com/shop/orders/-/${path === 'gitlab:mr' ? 'merge_requests/42' : 'issues/128'}`;
+    $('#url').textContent = `gitlab.example.com/shop/orders/-/${({ 'gitlab:mr': 'merge_requests/42', 'gitlab:issue': 'issues/128', 'gitlab:issues': 'issues' })[path]}`;
     $('#glmain').innerHTML = doc;
+    trace($('#glmain'));
     document.querySelector('.glside').innerHTML = `orders<br><br>${['Code', 'Issues', 'Merge requests', 'Pipelines'].map((t) => (t === (path === 'gitlab:mr' ? 'Merge requests' : 'Issues') ? `<b>${t}</b>` : t)).join('<br>')}`;
   }
   if (!web) {
     $('#tab').innerHTML = `${icon(base(path))}${base(path)} <span aria-hidden="true">×</span>`;
     $('#crumbs').textContent = path.split('/').join('  ›  ');
     $('#view').innerHTML = typeof doc === 'string' && path.endsWith('.md') ? `<div class="doc">${markdown(doc)}</div>` : codeHtml(doc);
+    trace($('#view'));
     if (changed) $('#view').scrollTop = 0;
   }
   $('#sidehead').textContent = side === 'scm' ? 'SOURCE CONTROL' : 'EXPLORER';
-  $('#side').innerHTML = side === 'scm' ? scmHtml(step.scm) : tree(files, path, fresh);
+  $('#side').innerHTML = side === 'scm' ? scmHtml(step.scm || []) : tree(files, path, fresh);
   document.querySelectorAll('[data-view]').forEach((el) => el.classList.toggle('on', el.dataset.view === side));
   const msgs = past.flatMap((s) => s.chat || []);
   $('#chat').innerHTML = chatHtml(msgs, msgs.length - (step.chat?.length || 0));
   $('#input').textContent = step.input || 'Describe what to build';
   $('#input').className = step.input ? '' : 'placeholder';
-  $('#branch').textContent = `⎇ ${stage.branch}`;
-
-  $('#stages').innerHTML = stages.map((s, i) => `<button data-i="${i}" ${i === si ? 'aria-current="page"' : ''}><small>${s.role}</small>${s.label}</button>`).join('');
-  $('#steps').innerHTML = steps.map((s, k) => `<button data-k="${k}" ${k === n ? 'aria-current="step"' : ''}>${k + 1}. ${s.title}</button>`).join('');
-  $('#count').textContent = `${stage.role} · ${n + 1} of ${steps.length}`;
+  trace($('#chat'));
+  trace($('#input'));
+  $('#count').textContent = `${stage.role} · ${n} of ${steps.length}`;
   $('#pt').textContent = step.title; $('#ptext').innerHTML = step.text;
-  $('#pmore').innerHTML = step.more; $('#pmore').hidden = true; $('#more').textContent = 'More';
-  $('#prev').disabled = n === 0 && si === 0;
-  $('#next').disabled = n === steps.length - 1 && si === stages.length - 1;
-  $('#next').textContent = n === steps.length - 1 && si < stages.length - 1 ? 'Next stage' : 'Next';
-  history.replaceState(null, '', `#${stage.id}/${n + 1}`);
+  $('#pmore').innerHTML = step.more || ''; $('#pmore').hidden = true; $('#more').textContent = 'More';
+  $('#more').hidden = !step.more;
+  const link = step.link || stage.links?.[0];
+  $('#step-docs').hidden = !link;
+  $('#step-docs').innerHTML = link ? `Docs: ${docLink(link, ' ↗')}` : '';
+  $('#next').disabled = n === steps.length && chapter === chapters.length - 1;
+  $('#next').textContent = n === steps.length ? 'Next chapter' : 'Next';
+  selectPane(targetPane());
 
   // The chat follows the newest message; everything else is the learner's to scroll.
   const chat = $('#chat'), first = chat.querySelector('.fresh');
   if (first) chat.scrollTop += first.getBoundingClientRect().top - chat.getBoundingClientRect().top - 8;
-  if (live) return void prepare(stage, n);
-  turn++; // drops a canvas step still being prepared
-  if (!target()) console.error(`Missing target "${step.target}" in ${stage.id} step ${n + 1}`);
+  if (live) return prepare(step, stage.id, n, turn);
+  if (!target()) console.error(`Missing target "${step.target}" in ${stage.id} step ${n}`);
   place();
 }
 
-// The live canvas: serve.mjs puts it on the tutorial's own address, so the tour can point into it from outside.
 const frame = () => $('#canvas');
-const inCanvas = () => stages[si].steps[n].canvas;
+const inCanvas = () => step?.canvas;
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
 // A selector, or { sel, text, hidden } for the first visible (unless hidden) match that contains the text.
 const find = (q) => {
@@ -151,59 +245,135 @@ const find = (q) => {
   const { sel, text = '', hidden } = typeof q === 'string' ? { sel: q } : q;
   return [...doc.querySelectorAll(sel)].find((el) => (hidden || el.checkVisibility()) && el.textContent.includes(text)) || null;
 };
-const target = () => (inCanvas() ? find(stages[si].steps[n].target) : document.querySelector(`[data-hl="${stages[si].steps[n].target}"]`));
-
-function openCanvas() {
-  const f = frame();
-  if (f.src || f.srcdoc) return;
-  const help = 'This stage shows the real canvas. In <code>tutorials/hve-onboarding</code> run <code>node serve.mjs</code> and open the link it prints.';
-  if (location.protocol === 'file:') { f.srcdoc = `<p>${help}</p>`; return; }
-  f.onload = () => {
-    const doc = f.contentDocument;
-    if (!doc.querySelector('#phaseRail')) { f.onload = null; f.srcdoc = `<p>${help}</p>`; return; }
-    f.contentWindow.addEventListener('scroll', place, true);
-    new MutationObserver(() => requestAnimationFrame(place)).observe(doc.body, { subtree: true, childList: true, attributes: true });
-  };
-  f.src = 'canvas';
+function target() {
+  if (!step) return null;
+  if (inCanvas()) return find(step.target);
+  const selector = `[data-hl="${CSS.escape(step.target)}"]`;
+  if (!$('#web').hidden) return $('#glmain').querySelector(selector);
+  return win.querySelector(`.side ${selector}, .editor ${selector}, .chatpane ${selector}`);
 }
 
-// Brings the canvas to the state a step talks about, so any step can be opened on its own.
-let turn = 0;
-async function prepare(stage, k) {
-  const mine = ++turn, step = stage.steps[k], current = () => mine === turn;
-  const wait = async (q, tries = 50) => { for (let i = 0; i < tries && current(); i++, await sleep(100)) if (find(q)) return find(q); return null; };
+let canvasReady;
+function openCanvas() {
+  if (canvasReady) return canvasReady;
+  const f = frame();
+  const help = 'This stage shows the real canvas. In <code>tutorials/hve-onboarding</code> run <code>node serve.mjs</code> and open the link it prints.';
+  canvasReady = new Promise((resolve) => {
+    const fallback = () => {
+      f.onload = () => resolve(false);
+      f.srcdoc = `<p>${help}</p>`;
+    };
+    if (location.protocol === 'file:') { fallback(); return; }
+    f.onload = () => {
+      const doc = f.contentDocument;
+      if (!doc?.querySelector('#phaseRail')) { fallback(); return; }
+      f.contentWindow.addEventListener('scroll', place, true);
+      new MutationObserver(() => requestAnimationFrame(place)).observe(doc.body, { subtree: true, childList: true, attributes: true });
+      resolve(true);
+    };
+    f.src = 'canvas';
+  });
+  return canvasReady;
+}
+
+async function prepare(step, id, number, mine) {
+  const current = () => mine === turn;
+  const wait = async (q, tries = 50) => {
+    for (let i = 0; i < tries && current(); i++, await sleep(100)) {
+      const el = find(q);
+      if (el) return el;
+    }
+  };
   place();
-  if (!(await wait('#phaseRail .rail-tab'))) {
-    if (current() && location.protocol !== 'file:') console.error(`The canvas did not load in ${stage.id} step ${k + 1}`);
+  const ready = await openCanvas();
+  if (!current()) return;
+  if (!ready || !(await wait('#phaseRail .rail-tab'))) {
+    if (!current()) return;
+    if (location.protocol !== 'file:') console.error(`The canvas did not load in ${id} step ${number}`);
+    place();
     return;
   }
   for (const act of step.do || []) {
     if (!current()) return;
     if (act.unless && find(act.unless)) continue;
-    // Briefly: a missing button usually means the step before already happened. `ifShown` does not wait at all.
     const el = act.ifShown ? find(act.click) : await wait(act.click || act.fill, 8);
-    if (!el) continue; // already done: the button is gone
+    if (!current()) return;
+    if (!el) continue;
     if (act.click) el.click();
     else { el.value = act.value; el.dispatchEvent(new Event('input', { bubbles: true })); }
     await sleep(500);
   }
   const el = await wait(step.target);
   if (!current()) return;
-  if (!el) console.error(`Missing target "${JSON.stringify(step.target)}" in ${stage.id} step ${k + 1}`);
+  if (!el) console.error(`Missing target "${JSON.stringify(step.target)}" in ${id} step ${number}`);
   el?.scrollIntoView({ block: el.offsetHeight > frame().clientHeight / 2 ? 'start' : 'center' });
   place();
 }
 
-function go(k, stage = si) {
-  if (k >= stages[stage].steps.length && stage < stages.length - 1) { stage += 1; k = 0; }
-  if (k < 0 && stage > 0) { stage -= 1; k = stages[stage].steps.length - 1; }
-  si = stage; n = Math.max(0, Math.min(stages[si].steps.length - 1, k)); open = true; show();
+async function open(hash) {
+  const route = hash.replace(/^#/, ''), [key, mode, id, number] = route.split('/');
+  turn++;
+  role = Object.hasOwn(roles, key) ? key : '';
+  level = mode === 'full' ? 'full' : 'simple';
+  $('#picker').hidden = !!role;
+  $('#nav').hidden = win.hidden = !role;
+  step = null;
+  tourOpen = false;
+  if (!role) {
+    $('#picker [value="simple"]').checked = true;
+    const url = route ? `#${route}` : '';
+    if (location.hash !== url) history.replaceState(null, '', url || location.href.split('#')[0]);
+    place();
+    return;
+  }
+  chapters = visible(rolePath()).map(chapterId);
+  chapter = Math.max(0, chapters.indexOf(id));
+  stage = stages[chapters[chapter]];
+  steps = visibleSteps(stage);
+  n = Math.max(0, Math.min(steps.length, Math.trunc(Number(number)) || 0));
+  step = steps[n - 1];
+  tourOpen = !!step;
+  const url = hashFor(stage.id, n);
+  if (location.hash !== url) history.replaceState(null, '', url);
+  showMenu();
+  $('#theory').hidden = !!step;
+  win.classList.toggle('theory-open', !step);
+  $('#branch').textContent = stage.branch ? `⎇ ${stage.branch}` : '';
+  if (step) return show();
+  $('#web').hidden = true;
+  win.classList.remove('web-open');
+  $('#view').replaceChildren();
+  delete $('#view').dataset.v;
+  $('#chat').replaceChildren();
+  $('#input').replaceChildren();
+  place();
+  showTheory();
+}
+
+function go(direction) {
+  if (!role) return;
+  const k = n + direction, other = chapters[chapter + direction];
+  if (k >= 0 && k <= steps.length) return open(hashFor(stage.id, k));
+  if (other) return open(hashFor(other, direction < 0 ? visibleSteps(stages[other]).length : 0));
+}
+
+function switchLevel(next) {
+  const all = rolePath(), index = all.findIndex((id) => chapterId(id) === stage.id), old = step;
+  level = next;
+  const id = visible(all.slice(index))[0] || visible(all.slice(0, index)).at(-1);
+  if (chapterId(id) !== stage.id || !old) return open(hashFor(chapterId(id)));
+  const kept = visibleSteps(stage);
+  const earlier = stage.steps.slice(0, stage.steps.indexOf(old) + 1).filter((s) => kept.includes(s));
+  return open(hashFor(stage.id, earlier.length));
 }
 
 function place() {
+  glow.hidden = hint.hidden = true; lines.setAttribute('hidden', ''); pop.hidden = !tourOpen;
+  win.style.setProperty('--dock-height', `${tourOpen ? pop.offsetHeight : 0}px`);
+  if (!tourOpen) return;
   const el = target();
-  glow.hidden = hint.hidden = true; lines.setAttribute('hidden', ''); pop.hidden = !open;
-  if (!el) return;
+  if (!el) { pop.style.left = pop.style.top = '8px'; return; }
+  if (!el.getClientRects().length || (inCanvas() && !frame().getClientRects().length)) return;
   // Inside the canvas frame, positions are moved by where the frame sits.
   const o = inCanvas() ? frame().getBoundingClientRect() : { x: 0, y: 0 };
   const moved = (e) => { const b = e.getBoundingClientRect(); return new DOMRect(b.x + o.x, b.y + o.y, b.width, b.height); };
@@ -212,7 +382,6 @@ function place() {
   const down = r.bottom > bottom + 4 && r.top > top + (bottom - top) / 3, up = r.top < top - 4 && r.bottom < bottom - (bottom - top) / 3;
   if (down || up) {
     pop.hidden = true;
-    if (!open) return;
     const x = a.left + a.width / 2, tip = down ? bottom - 10 : top + 10, from = down ? tip - 90 : tip + 90;
     hint.hidden = false; lines.removeAttribute('hidden');
     hint.textContent = down ? 'Scroll down ↓' : 'Scroll up ↑';
@@ -220,7 +389,6 @@ function place() {
     lines.firstElementChild.setAttribute('d', `M${x} ${from} L${x} ${tip} M${x - 12} ${tip + (down ? -14 : 14)} L${x} ${tip} L${x + 12} ${tip + (down ? -14 : 14)}`);
     return;
   }
-  if (!open) return;
   glow.hidden = false;
   Object.assign(glow.style, { left: `${r.left - 4}px`, top: `${Math.max(r.top, top) - 4}px`, width: `${r.width + 8}px`, height: `${Math.min(r.bottom, bottom) - Math.max(r.top, top) + 8}px` });
   // Beside the target, never over it when there is room.
@@ -230,13 +398,54 @@ function place() {
   pop.style.left = `${fit(spot[0], w, innerWidth)}px`; pop.style.top = `${fit(spot[1], h, innerHeight)}px`;
 }
 
-$('#next').onclick = () => go(n + 1);
-$('#prev').onclick = () => go(n - 1);
-$('#close').onclick = () => { open = false; place(); };
-$('#show').onclick = () => { open = true; target()?.scrollIntoView({ block: 'nearest' }); place(); };
+const close = () => { tourOpen = false; place(); };
+const menu = $('#menu');
+const toggleMenu = (expanded) => menu.setAttribute('aria-expanded', expanded);
+menu.onclick = () => { toggleMenu(menu.getAttribute('aria-expanded') === 'false'); place(); };
+$('#picker').onclick = (e) => {
+  const button = e.target.closest('[data-role]');
+  if (button) open(`#${button.dataset.role}/${$('#picker input:checked').value}`);
+};
+$('#role').onchange = (e) => {
+  role = e.target.value;
+  const keep = visible(rolePath()).map(chapterId).includes(stage.id);
+  open(hashFor(keep ? stage.id : chapterId(visible(shared)[0]), keep ? n : 0));
+};
+$('#menu-body').onchange = (e) => { if (e.target.name === 'level') switchLevel(e.target.value); };
+$('#stages').onclick = (e) => {
+  const button = e.target.closest('button');
+  if (!button) return;
+  toggleMenu(false);
+  open(hashFor(button.dataset.chapter || stage.id, button.dataset.k));
+  if (step) (menu.getClientRects().length ? menu : $('#stages [aria-current="step"]')).focus({ preventScroll: true });
+};
+$('#theory').onclick = (e) => {
+  if (e.target.id === 'start') go(1);
+  if (e.target.id === 'theory-back') go(-1);
+};
+$('#panes').onclick = (e) => {
+  if (e.target.dataset.pane) { selectPane(e.target.dataset.pane); place(); }
+};
+$('#next').onclick = () => go(1);
+$('#prev').onclick = () => go(-1);
+$('#close').onclick = close;
+$('#show').onclick = () => {
+  toggleMenu(false);
+  tourOpen = true;
+  selectPane(targetPane());
+  target()?.scrollIntoView({ block: 'nearest' });
+  place();
+};
 $('#more').onclick = () => { const m = $('#pmore'); m.hidden = !m.hidden; $('#more').textContent = m.hidden ? 'More' : 'Less'; place(); };
-$('#steps').onclick = (e) => { const b = e.target.closest('[data-k]'); if (b) go(+b.dataset.k); };
-$('#stages').onclick = (e) => { const b = e.target.closest('[data-i]'); if (b) go(0, +b.dataset.i); };
-addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') go(n + 1); if (e.key === 'ArrowLeft') go(n - 1); if (e.key === 'Escape') { open = false; place(); } });
+addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') close();
+  if (!role || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.target.closest('button, input, select, textarea, [contenteditable]')) return;
+  if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+    e.preventDefault();
+    go(e.key === 'ArrowRight' ? 1 : -1);
+  }
+});
 addEventListener('scroll', place, true); addEventListener('resize', place);
-go(n);
+addEventListener('hashchange', () => open(location.hash));
+window.tutorial = { open, stages };
+open(location.hash);

@@ -10,6 +10,7 @@
  */
 
 import { randomUUID } from 'node:crypto';
+import { mkdtempSync, rmSync } from 'node:fs';
 import fs from 'node:fs/promises';
 import http from 'node:http';
 import { registerHooks } from 'node:module';
@@ -21,7 +22,10 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const check = process.argv.includes('--check');
 const port = check ? 0 : Number(process.argv[2] ?? 8765);
 
-const tmp = await fs.mkdtemp(path.join(os.tmpdir(), 'hve-onboarding-'));
+const tmp = mkdtempSync(path.join(os.tmpdir(), 'hve-onboarding-'));
+process.once('exit', () => rmSync(tmp, { recursive: true, force: true }));
+process.once('SIGINT', () => process.exit(130));
+process.once('SIGTERM', () => process.exit(143));
 await fs.cp(path.join(here, 'sample'), path.join(tmp, '.copilot-tracking'), { recursive: true });
 process.env.COPILOT_HOME = path.join(tmp, 'home'); // answers and comments stay out of the real ~/.copilot
 

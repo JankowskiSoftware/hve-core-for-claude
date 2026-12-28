@@ -17,6 +17,12 @@
 
   return {
     id: 'canvas', label: 'The canvas', role: 'Developer', branch: 'feature/128-orders-csv',
+    theory: {
+      title: 'A page about your task',
+      text: ['The canvas shows the **plan file** as a page. You answer and comment there, then Copilot updates the plan.'],
+      flow: ['Plan file', 'Canvas in the browser', 'You answer and comment', 'Copilot updates the plan'],
+    },
+    links: [['RPI Workflow canvas', 'docs/rpi/rpi-workflow-canvas.md'], ['Engineer guide', 'docs/hve-guide/roles/engineer.md']],
     files: [PLAN, 'src/Orders/OrdersPage.razor', 'README.md'],
     docs: { [PLAN]: '# RPI Plan: Export monthly orders as CSV\n\n**Bottom line:** a Download button saves the chosen month as CSV (FR-001).\n\n- [ ] P01 Export endpoint\n- [ ] P02 Download button' },
     steps: [

@@ -6,6 +6,13 @@
 
   return {
     id: 'mr', label: 'Merge request', role: 'Developer', branch: 'feature/128-orders-csv',
+    theory: {
+      title: 'Three separate asks',
+      text: ['**Commit**, **push**, and **merge request** are separate asks. A teammate merges.'],
+      flow: ['Commit', 'Push', 'Merge request', 'A teammate merges'],
+      back: 'changes requested',
+    },
+    links: [['git-workflow skill', 'docs/reference/skills/git-workflow.md'], ['Engineer guide', 'docs/hve-guide/roles/engineer.md']],
     files: [CODE, 'src/Orders/OrdersPage.razor', 'tests/OrderExportTests.cs', 'README.md'],
     newFiles: [CODE, 'tests/OrderExportTests.cs'],
     docs: {

@@ -120,7 +120,7 @@ The existing shape, plus `theory`, `links`, `fork`, `placeholder`, and the step 
 | `id`          | File name                                                                                            |
 | `label`       | Chapter title from the table                                                                         |
 | `role`        | "Who" from the table                                                                                 |
-| `theory`      | `{ title, text: [paragraph], flow: [node or [node]], back? }`; paragraphs allow `` `code` `` and `**bold**` |
+| `theory`      | `{ title, text: [paragraph], flow: [node or [node]], back? }`; `back` is a string, the label of the return arrow; paragraphs allow `` `code` `` and `**bold**` |
 | `links`       | `[[title, repository path under docs/]]`, at least one                                               |
 | `fork`        | Optional sentence naming what the public documentation site does not show                            |
 | `branch`      | Status bar branch                                                                                    |
@@ -145,6 +145,7 @@ The existing shape, plus `theory`, `links`, `fork`, `placeholder`, and the step 
 Rules for writers:
 
 * Chat, files, and new files add up over the visible steps. Simple must read correctly with every `full` step removed.
+* `docs` content is fixed per chapter; show a changed file as its final text, opened after the change.
 * A `{name}` mark is letters, digits, or underscore, closed by `{/}` on its own line. A target name appears once on the screen it is used on.
 * The Markdown preview knows front matter, headings up to `###`, `>` quotes, `-` lists, `- [ ]` boxes, pipe rows without a separator row, `` `code` ``, and `**bold**`.
 * Write prompts with the `/hve-core:` prefix. Keep any caution block the skill shows, in the `caution` class.
@@ -218,7 +219,7 @@ Placeholder chapters print as `placeholder: <id>`. They fail the check only when
 
 ## The Case
 
-All of it is made up. Use these names and values in every chapter.
+All of it is made up. Use these names and values in every chapter. Plan text uses the task ids of `sample/`; the test task is an added one.
 
 | Item          | Value                                                                                                              |
 |---------------|--------------------------------------------------------------------------------------------------------------------|
@@ -251,10 +252,10 @@ Dates: research 2027-01-04, BRD 2027-01-05, PRD approval 2027-01-06, tickets 202
 
 Story order:
 
-1. The PRD has AC-001 only. The empty month is not covered.
+1. `criteria` (tester) works on the PRD draft before approval: FR-001 has no criterion yet, the answer gives AC-001, and the empty month stays uncovered. The approved PRD has AC-001 only.
 2. In `canvas`, the developer's comment "Show a message when the month has no orders." exposes the gap. It goes back to the business analyst, and the PRD gains AC-002.
 3. `implement` writes the export with the four tests above. The empty-month test checks the header-only file, not the page message.
-4. `review` finds RV-001, low: a customer name starting with `=` is not escaped. It is fixed, adding `WriteCsv_FormulaName_IsEscaped`.
+4. `review` finds RV-001, low: a customer name starting with `=` is not escaped. A later implement run fixes it, adding `WriteCsv_FormulaName_IsEscaped`. Review never edits code: `review` drops the old `rpi.js` chat lines where review fixes the file.
 5. `findings` (tester) adds RV-002, medium: no test proves the AC-002 message. The route is implement, with a regression test.
 6. `code-review` finds, medium: `ForMonth` loads the whole month before writing, against NFR-001.
 
@@ -381,7 +382,7 @@ Link names used below stand for these paths:
 1. Split the PRD
 2. Read the list
 3. You approve this
-4. See the dry run
+4. See the dry run and approve the writes
 5. Issues in GitLab
 6. `#128` now carries FR-001
 7. Commit the BRD and PRD

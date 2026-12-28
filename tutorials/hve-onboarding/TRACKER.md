@@ -52,7 +52,7 @@ Status: verified. Needs: Task 1. Covers: R1, R2, R4, R5, R11, R12. Writes: `trac
 
 ### Task 3: Engine
 
-Status: doing. Needs: Task 2. Covers: R2, R4, R5, R7, R8, R12. Writes: `sim.js`, `sim.css`, `index.html`, `paths.js`, `serve.mjs`.
+Status: built. Needs: Task 2. Covers: R2, R4, R5, R7, R8, R12. Writes: `sim.js`, `sim.css`, `index.html`, `paths.js`, `serve.mjs`.
 
 - [ ] Role and level picker, chapter menu, theory pages, and documentation links work
 - [ ] `paths.js` and `index.html` list every chapter from the design, with a placeholder script where content is missing

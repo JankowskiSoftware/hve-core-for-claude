@@ -9,7 +9,14 @@
   const code = (text) => ({ code: text.split('\n').map((t) => ['', t]) });
 
   return {
-    id: 'devpod', label: 'Dev pod setup', role: 'Developer', branch: 'main',
+    id: 'devpod', label: 'Your dev pod', role: 'Developer', branch: 'main',
+    theory: {
+      title: 'What survives a rebuild',
+      text: ['The pod can be thrown away. What is in **Git**, on a volume, or in a secret comes back.'],
+      flow: ['`devfile.yaml` in Git', 'Pod starts', 'Setup scripts', 'Chat with HVE Core'],
+    },
+    links: [['Codespaces and containers', 'docs/getting-started/methods/codespaces.md'], ['CLI plugins', 'docs/getting-started/methods/cli-plugins.md']],
+    fork: 'The pod file and scripts are made up. HVE Core does not create a pod.',
     files: [DEVFILE, DOTNET, JAVA, PROXY, MAP, 'scripts/devpod/maven-settings.xml', 'src/Orders/Orders.csproj', 'src/Billing/pom.xml', 'README.md'],
     docs: {
       [MAP]: `# Your dev pod
@@ -99,7 +106,7 @@ export NO_PROXY="localhost,127.0.0.1,.example.com"`),
       { title: 'The container', target: 'container', open: DEVFILE,
         text: '<code>devfile.yaml</code> describes the pod. This part picks the image, the memory and what is mounted.',
         more: '<code>mountSources</code> puts your code under <code>/projects</code>.' },
-      { title: 'Package caches', target: 'volumes', open: DEVFILE,
+      { title: 'Package caches', full: true, target: 'volumes', open: DEVFILE,
         text: 'Two volumes keep downloaded NuGet and Maven packages, so the next start is faster.',
         more: 'A volume stays across restarts unless it is marked <code>ephemeral</code>.' },
       { title: 'Commands', target: 'commands', open: DEVFILE,
@@ -108,10 +115,10 @@ export NO_PROXY="localhost,127.0.0.1,.example.com"`),
       { title: 'Run on start', target: 'events', open: DEVFILE,
         text: '<code>postStart</code> runs both setup scripts when the pod starts.',
         more: 'A failed start usually means one of these scripts failed. Run it in the terminal to see why.' },
-      { title: '.NET setup', target: 'diff', open: DOTNET,
+      { title: '.NET setup', full: true, target: 'diff', open: DOTNET,
         text: 'Restores packages and local tools, and creates a development certificate.',
         more: 'Run it again any time: <code>bash scripts/devpod/setup-dotnet.sh</code>.' },
-      { title: 'Java setup', target: 'diff', open: JAVA,
+      { title: 'Java setup', full: true, target: 'diff', open: JAVA,
         text: 'Gives Maven its proxy settings, then downloads the dependencies.',
         more: '<code>maven-settings.xml</code> sits next to the script and reads the password from the environment.' },
       { title: 'The proxy', target: 'diff', open: PROXY,
