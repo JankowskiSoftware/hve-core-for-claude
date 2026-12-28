@@ -36,15 +36,15 @@ The only record of what to do and what is done. [PLAN.md](PLAN.md) describes the
 
 ### Task 1: Facts per path
 
-Status: built. Needs: none. Covers: R3, R9, R12. Writes: `tracker/facts-<path>.md`.
+Status: verified. Needs: none. Covers: R3, R9, R12. Writes: `tracker/facts-<path>.md`.
 
-- [ ] A fact sheet for the shared start and for each path: skills, modes, prompts, and files produced
-- [ ] Every fact names its source file under `docs/` or `plugins/`
-- [ ] Each sheet lists the documentation pages to link to
+- [x] A fact sheet for the shared start and for each path: skills, modes, prompts, and files produced
+- [x] Every fact names its source file under `docs/` or `plugins/`
+- [x] Each sheet lists the documentation pages to link to
 
 ### Task 2: Design
 
-Status: todo. Needs: Task 1. Covers: R1, R2, R4, R5, R11, R12. Writes: `tracker/design.md`.
+Status: doing. Needs: Task 1. Covers: R1, R2, R4, R5, R11, R12. Writes: `tracker/design.md`.
 
 - [ ] Every chapter has an id, level, paths, step titles, documentation links, and one owning task
 - [ ] Every skill required by R3 appears in a chapter
