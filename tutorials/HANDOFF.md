@@ -7,7 +7,8 @@ Get a team productive with HVE Core quickly, without reading the long documentat
 * Learners are software developers and business people.
 * They work in Visual Studio Code with GitHub Copilot and HVE Core, in a preconfigured dev pod with GitLab as the forge.
 * The tutorial covers the whole journey from a GitLab ticket to the merge.
-* Developers see every step. Business people get a shorter story: request, read the plan, approve, read the result.
+* One feature passes from a business person, who writes the BRD and PRD, to a developer, who builds from them.
+* The guide must be cheap to update, in tokens, after workflow changes or upstream merges. Later tutorials, such as one for the team's own tools, should reuse it.
 
 ## Done
 
@@ -23,19 +24,38 @@ Get a team productive with HVE Core quickly, without reading the long documentat
 ## Decisions
 
 * The tutorial is a standalone click-through page with a made-up, scripted chat, showing what changes in the ticket, files, code, and merge request. Learners need no working install. The trade-off is that they watch rather than do.
-* It keeps the look of the guided canvas tutorial: quick-navigation panel, orange highlight, short pop-up text with "More", Back and Next, and an arrow when the target is off screen.
+* The pages recreate Visual Studio Code and its panels as closely as possible, based on reference screenshots.
+* It keeps the guided canvas tutorial's behavior: quick-navigation panel, orange highlight, short pop-up text with "More", Back and Next, and an arrow when the target is off screen.
+* It runs in the stages below. Each shows only the panels and files that exist at that point, carries a role label, and opens on its own.
 * A live guide that follows a real chat is postponed.
+
+## Stages
+
+| Stage                   | Who                      | In Copilot                      | What appears                          |
+|-------------------------|--------------------------|---------------------------------|---------------------------------------|
+| Understand              | Business                 | Ask how the code works today    | Answer pointing to files              |
+| Research                | Business                 | Gather facts and open questions | Research notes                        |
+| BRD                     | Business                 | Write and review it             | `docs/project-planning/<name>-brd.md` |
+| PRD                     | Business                 | Turn the BRD into a PRD         | `docs/project-planning/<name>.md`     |
+| Tickets                 | Business, then developer | Split the PRD, check, create    | `handoff.md`, then GitLab issues      |
+| Plan, Implement, Review | Developer                | RPI on one issue                | `.copilot-tracking/` files            |
+| Merge request           | Developer                | Push, open, merge               | Merge request with pipeline           |
+
+* A "you approve this" stop follows the BRD, the PRD, and the ticket list.
+* A developer's gap goes back to the business person, and the PRD changes.
+* Business people commit the BRD and PRD so the developer can read them; the tutorial teaches that step.
+* One requirement stays highlighted from BRD to ticket, code, and merge request.
 
 ## Open Questions
 
-* Which look: chat beside the files with the timeline strip on top (recommended), or the Visual Studio Code look-alike.
 * Whether the dev pod is built from `main-copilot` and has `glab` signed in.
+* Proposed, not confirmed: one reusable simulator page, with each tutorial as a small script file (messages, file changes, pop-up text) that names the real files it imitates, ending with "now try it in your pod".
 
 ## Next
 
-1. Pick the look.
-2. Storyboard the full journey: ticket, plan, approval, implementation, review, commit, merge request, team review, merge.
-3. Build the full tutorial under `tutorials/hve-onboarding/`, with the automatic step check that `rpi-canvas` has.
+1. Collect Visual Studio Code and Copilot Chat screenshots as reference.
+2. Build a few mockup pages under `tutorials/hve-onboarding/` and pick the direction.
+3. Build the full tutorial there, with the automatic step check that `rpi-canvas` has.
 4. Try it with a few people from the team without helping them, and fix where they get stuck.
 
 ## Facts to Keep
@@ -43,4 +63,6 @@ Get a team productive with HVE Core quickly, without reading the long documentat
 * The `backlog` skill reads, creates, and updates GitLab issues through `glab`. The mockups still show pasted ticket text, so the full build should show HVE reading the ticket.
 * The `git-workflow` GitLab tool handles merge requests and pipelines but has no approve or merge command; people do both in GitLab. Opening a merge request does not push the branch.
 * That tool needs Python 3.12 or later, `GITLAB_URL`, and a sign-in; see [gitlab.md](../plugins/delivery/skills/git-workflow/references/gitlab.md).
+* GitLab issue creation has not been run against a real server; check it before the tutorial promises it.
+* The existing mockups predate the stages: they stop at opening the merge request and show pasted ticket text.
 * The mockup chat is written from the skill files and was not replayed in GitHub Copilot.
