@@ -91,12 +91,9 @@ u { color: #005fb8; }
 .glmain { flex: 1; padding: 16px 32px; }
 .glmain > * { max-width: 760px; }
 .glmain h1 { font-size: 22px; }
-.shot { position: relative; margin: 0 auto; }
-.shot img { display: block; width: 100%; }
-.shot span { position: absolute; }
-.web.canvas .glside { display: none; }
-.web.canvas .glmain { padding: 0; }
-.web.canvas .glmain > * { max-width: 1200px; }
+.web #canvas { display: none; }
+.web.canvas .gl { display: none; }
+.web.canvas #canvas { display: block; flex: 1; width: 100%; border: 0; }
 .badge { display: inline-block; border-radius: 9px; padding: 0 9px; font-size: 12px; background: #eee; }
 .badge.ok { background: #c3e6cd; color: #24663b; }
 .box { border: 1px solid #dcdcde; border-radius: 8px; padding: 12px; margin: 10px 0; }

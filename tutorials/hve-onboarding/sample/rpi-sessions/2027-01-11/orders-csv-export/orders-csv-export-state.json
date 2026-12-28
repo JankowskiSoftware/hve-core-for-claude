@@ -1,0 +1,24 @@
+{
+  "task_id": "orders-csv-export",
+  "task_slug": "orders-csv-export",
+  "session_name": "Export monthly orders as CSV (#128)",
+  "parent_task": null,
+  "child_tasks": [],
+  "mode": "manual",
+  "active_phase": "Plan",
+  "status": "active",
+  "session_status": "running",
+  "artifact_paths": {
+    "research": null,
+    "plan": ".copilot-tracking/plans/2027-01-11/orders-csv-export-plan.md",
+    "critique": null,
+    "changes": null,
+    "review": null
+  },
+  "confirmed_decisions": [],
+  "blockers": [],
+  "next_action": {
+    "phase": "Plan",
+    "action": "Answer D1, then approve the plan"
+  }
+}

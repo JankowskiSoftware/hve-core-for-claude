@@ -12,14 +12,14 @@ Get a team productive with HVE Core quickly, without reading the long documentat
 
 ## Done
 
-| Item               | Where                                                 | Notes                                                                                                                                 |
-|--------------------|-------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------|
-| Canvas tutorial    | [rpi-canvas](rpi-canvas/README.md)                    | Sidebar version and guided version with pop-ups and arrows                                                                            |
-| Tutorial mockups   | [hve-onboarding](hve-onboarding/)                     | Open `index.html`: BRD, custom instructions, RPI on an issue, RPI canvas, and merge request stages; awaiting the go-ahead on the look |
-| Claude Code port   | [plugins/claude-code](../plugins/claude-code/)        | Skills, agents, rules, and canvases, plus opening canvases in the browser                                                             |
-| GitLab backlog     | [backlog skill](../plugins/delivery/skills/backlog/)  | Issues and epics through `glab`; not run against a real server                                                                        |
-| Open a canvas      | [open-canvas.mjs](../scripts/plugins/open-canvas.mjs) | Opens a canvas without a Copilot session                                                                                              |
-| Integration branch | `main-copilot`                                        | Holds all of the above                                                                                                                |
+| Item               | Where                                                 | Notes                                                                                                                                                                          |
+|--------------------|-------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Canvas tutorial    | [rpi-canvas](rpi-canvas/README.md)                    | Sidebar version and guided version with pop-ups and arrows                                                                                                                     |
+| Tutorial mockups   | [hve-onboarding](hve-onboarding/)                     | Open `index.html`, or `node serve.mjs` for the live canvas: BRD, custom instructions, RPI on an issue, RPI canvas, and merge request stages; awaiting the go-ahead on the look |
+| Claude Code port   | [plugins/claude-code](../plugins/claude-code/)        | Skills, agents, rules, and canvases, plus opening canvases in the browser                                                                                                      |
+| GitLab backlog     | [backlog skill](../plugins/delivery/skills/backlog/)  | Issues and epics through `glab`; not run against a real server                                                                                                                 |
+| Open a canvas      | [open-canvas.mjs](../scripts/plugins/open-canvas.mjs) | Opens a canvas without a Copilot session                                                                                                                                       |
+| Integration branch | `main-copilot`                                        | Holds all of the above                                                                                                                                                         |
 
 ## Decisions
 
@@ -28,7 +28,8 @@ Get a team productive with HVE Core quickly, without reading the long documentat
 * It keeps the guided canvas tutorial's behavior: quick-navigation panel, orange highlight, short pop-up text with "More", Back and Next, and an arrow when the target is off screen.
 * It runs in the stages below. Each shows only the panels and files that exist at that point, carries a role label, and opens on its own.
 * A live guide that follows a real chat is postponed.
-* The canvas stage assumes the canvas works on the dev pod and shows it as a page in the web browser. Its pictures are the screenshots in `docs/docusaurus/static/img/rpi-workflow-canvas/`, linked as `hve-onboarding/img`; redo the highlight coordinates in `stages/canvas.js` when they are retaken.
+* The canvas stage shows the real RPI Workflow canvas, unchanged, as a page in the web browser; it assumes the canvas works on the dev pod. `node serve.mjs` in `hve-onboarding/` (Node.js 22.15 or later) serves the tutorial and the canvas from one address, so highlights are drawn over it; the other stages also work from the file.
+* The live canvas reads a copy of `hve-onboarding/sample/` (a `.copilot-tracking/` tree), targets are CSS selectors in `stages/canvas.js`, and `node serve.mjs --check` verifies the start-up. Answers and comments last until the server stops.
 
 ## Stages
 

@@ -19,7 +19,7 @@ document.body.innerHTML = `<nav id="nav" aria-label="Steps"><div id="stages"></d
   <section class="editor"><div class="tabs"><span id="tab"></span></div><div class="crumbs" id="crumbs"></div><div class="scroll" id="view"></div></section>
   <aside class="chatpane"><div class="head chathead"><b>CHAT</b><span aria-hidden="true">＋ ⚙ ⋯</span></div><div class="scroll" id="chat"></div>
     <div class="inputbox" data-hl="chatbox"><div id="input"></div><div class="tools"><span>＋</span><span>Agent ⌄</span><span>Auto ⌄</span><span class="send">➤</span></div></div></aside>
-  <section class="web" id="web"><div class="webbar"><span>←&ensp;→&ensp;⟳</span><span class="url" id="url"></span></div><div class="gl"><div class="glside"></div><div class="scroll glmain" id="glmain"></div></div></section>
+  <section class="web" id="web"><div class="webbar"><span>←&ensp;→&ensp;⟳</span><span class="url" id="url"></span></div><div class="gl"><div class="glside"></div><div class="scroll glmain" id="glmain"></div></div><iframe id="canvas" title="RPI Workflow canvas"></iframe></section>
   <footer class="status"><span class="remote">⧉ Dev Container</span><span id="branch"></span><span>⊗ 0 ⚠ 0</span><span class="right">UTF-8&emsp;LF&emsp;Copilot</span></footer>
 </main>
 <div id="glow" hidden></div><svg id="lines" hidden><path/></svg><div id="hint" role="status" hidden></div>
@@ -50,12 +50,8 @@ function markdown(text) {
 const codeHtml = (doc) => {
   const lines = doc.code || doc.split('\n').map((t) => ['', t]);
   let n = 0;
-  return `<div class="code" data-hl="diff">${lines.map(([cls, t]) => `<div class="ln ${cls}"><i>${cls === 'del' ? '' : ++n}</i><s>${cls === 'add' ? '+' : cls === 'del' ? '-' : ' '}</s>${esc(t) || ' '}</div>`).join('')}</div>`;
+  return `<div class="code" data-hl="diff">${lines.map(([cls, t]) => t === '{/}' ? '</div>' : /^\{\w+\}$/.test(t) ? `<div data-hl="${t.slice(1, -1)}">` : `<div class="ln ${cls}"><i>${cls === 'del' ? '' : ++n}</i><s>${cls === 'add' ? '+' : cls === 'del' ? '-' : ' '}</s>${esc(t) || ' '}</div>`).join('')}</div>`;
 };
-
-// A picture with highlight targets placed over it.
-const shot = ({ img, size: [W, H], width = 1200, spots }) => `<div class="shot" style="max-width:${width}px;aspect-ratio:${W}/${H}"><img src="${img}" alt="Picture of the RPI Workflow canvas">${
-  Object.entries(spots).map(([k, [l, t, w, h]]) => `<span data-hl="${k}" style="left:${l / W * 100}%;top:${t / H * 100}%;width:${w / W * 100}%;height:${h / H * 100}%"></span>`).join('')}</div>`;
 
 const base = (path) => path.split('/').pop();
 const icon = (name) => {
@@ -100,11 +96,11 @@ function show() {
   const changed = $('#view').dataset.v !== `${stage.id}:${path}`;
   $('#view').dataset.v = `${stage.id}:${path}`;
   $('#web').hidden = !web;
-  $('#web').classList.toggle('canvas', !!doc.img);
-  if (doc.img) {
+  const live = path === 'canvas:';
+  $('#web').classList.toggle('canvas', live);
+  if (live) {
     $('#url').textContent = 'localhost  ·  RPI Workflow canvas';
-    $('#glmain').innerHTML = shot(doc);
-    if (changed) $('#glmain').scrollTop = 0;
+    openCanvas();
   } else if (web) {
     $('#url').textContent = `gitlab.example.com/shop/orders/-/${path === 'gitlab:mr' ? 'merge_requests/42' : 'issues/128'}`;
     $('#glmain').innerHTML = doc;
@@ -138,11 +134,64 @@ function show() {
   // The chat follows the newest message; everything else is the learner's to scroll.
   const chat = $('#chat'), first = chat.querySelector('.fresh');
   if (first) chat.scrollTop += first.getBoundingClientRect().top - chat.getBoundingClientRect().top - 8;
+  if (live) return void prepare(stage, n);
   if (!target()) console.error(`Missing target "${step.target}" in ${stage.id} step ${n + 1}`);
   place();
 }
 
-const target = () => document.querySelector(`[data-hl="${stages[si].steps[n].target}"]`);
+// The live canvas: serve.mjs puts it on the tutorial's own address, so the tour can point into it from outside.
+const frame = () => $('#canvas');
+const inCanvas = () => stages[si].steps[n].canvas;
+const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
+// A selector, or { sel, text, hidden } for the first visible (unless hidden) match that contains the text.
+const find = (q) => {
+  const doc = frame().contentDocument;
+  if (!doc) return null;
+  const { sel, text = '', hidden } = typeof q === 'string' ? { sel: q } : q;
+  return [...doc.querySelectorAll(sel)].find((el) => (hidden || el.checkVisibility()) && el.textContent.includes(text)) || null;
+};
+const target = () => (inCanvas() ? find(stages[si].steps[n].target) : document.querySelector(`[data-hl="${stages[si].steps[n].target}"]`));
+
+function openCanvas() {
+  const f = frame();
+  if (f.src || f.srcdoc) return;
+  const help = 'This stage shows the real canvas. In <code>tutorials/hve-onboarding</code> run <code>node serve.mjs</code> and open the link it prints.';
+  if (location.protocol === 'file:') { f.srcdoc = `<p>${help}</p>`; return; }
+  f.onload = () => {
+    const doc = f.contentDocument;
+    if (!doc.querySelector('#phaseRail')) { f.onload = null; f.srcdoc = `<p>${help}</p>`; return; }
+    f.contentWindow.addEventListener('scroll', place, true);
+    new MutationObserver(() => requestAnimationFrame(place)).observe(doc.body, { subtree: true, childList: true, attributes: true });
+  };
+  f.src = 'canvas';
+}
+
+// Brings the canvas to the state a step talks about, so any step can be opened on its own.
+let turn = 0;
+async function prepare(stage, k) {
+  const mine = ++turn, step = stage.steps[k], current = () => mine === turn;
+  const wait = async (q, tries = 50) => { for (let i = 0; i < tries && current(); i++, await sleep(100)) if (find(q)) return find(q); return null; };
+  place();
+  if (!(await wait('#phaseRail .rail-tab'))) {
+    if (current() && location.protocol !== 'file:') console.error(`The canvas did not load in ${stage.id} step ${k + 1}`);
+    return;
+  }
+  for (const act of step.do || []) {
+    if (!current()) return;
+    if (act.unless && find(act.unless)) continue;
+    // Briefly: a missing button usually means the step before already happened. `ifShown` does not wait at all.
+    const el = act.ifShown ? find(act.click) : await wait(act.click || act.fill, 8);
+    if (!el) continue; // already done: the button is gone
+    if (act.click) el.click();
+    else { el.value = act.value; el.dispatchEvent(new Event('input', { bubbles: true })); }
+    await sleep(500);
+  }
+  const el = await wait(step.target);
+  if (!current()) return;
+  if (!el) console.error(`Missing target "${JSON.stringify(step.target)}" in ${stage.id} step ${k + 1}`);
+  el?.scrollIntoView({ block: el.offsetHeight > frame().clientHeight / 2 ? 'start' : 'center' });
+  place();
+}
 
 function go(k, stage = si) {
   if (k >= stages[stage].steps.length && stage < stages.length - 1) { stage += 1; k = 0; }
@@ -154,8 +203,11 @@ function place() {
   const el = target();
   glow.hidden = hint.hidden = true; lines.setAttribute('hidden', ''); pop.hidden = !open;
   if (!el) return;
-  const r = el.getBoundingClientRect(), box = el.closest('.scroll') || document.documentElement;
-  const a = box.getBoundingClientRect(), top = Math.max(a.top, 0), bottom = Math.min(a.bottom, innerHeight);
+  // Inside the canvas frame, positions are moved by where the frame sits.
+  const o = inCanvas() ? frame().getBoundingClientRect() : { x: 0, y: 0 };
+  const moved = (e) => { const b = e.getBoundingClientRect(); return new DOMRect(b.x + o.x, b.y + o.y, b.width, b.height); };
+  const r = moved(el), box = el.closest(inCanvas() ? '.doc-body, .steer-body' : '.scroll');
+  const a = box ? moved(box) : inCanvas() ? o : document.documentElement.getBoundingClientRect(), top = Math.max(a.top, 0), bottom = Math.min(a.bottom, innerHeight);
   const down = r.bottom > bottom + 4 && r.top > top + (bottom - top) / 3, up = r.top < top - 4 && r.bottom < bottom - (bottom - top) / 3;
   if (down || up) {
     pop.hidden = true;
