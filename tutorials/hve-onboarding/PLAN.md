@@ -30,16 +30,14 @@ flowchart LR
 
 ## Paths
 
-Chapters marked `*` already have a mockup.
-
-| Path        | Guide it follows                  | Simple chapters                                             | Full adds                                                                                                     |
-|-------------|-----------------------------------|-------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------|
-| Shared      | New Contributor                   | What HVE Core is, dev pod*, understand the code             | `hve-setup`, custom instructions*, `documentation`                                                            |
-| Business    | Business Program Manager, TPM     | Research, BRD*, PRD, tickets                                | Meeting intake, hypothesis, risk register, proposal, backlog grooming and sprint plan, `engagement-reporting` |
-| Engineer    | Engineer                          | Plan, implement, review*, canvas*, merge request*           | Research, critique, refine, full RPI, `code-review`, commit and merge conflicts, `hve-builder`                |
-| Tech lead   | Tech Lead                         | Architecture decision, code review                          | Diagrams and SLOs, review against plan, `hve-builder`, documentation drift                                    |
-| UX designer | UX Designer                       | Frame needs, sketch, handoff to RPI                         | `design-thinking` methods, `accessibility`, design critique                                                   |
-| Tester      | None; assembled from other guides | Testable acceptance criteria, review against plan, findings | `code-review` for test coverage, `accessibility` review, test tasks in a plan                                 |
+| Path        | Guide it follows                  | Simple chapters                                             | Full adds                                                                                                                                  |
+|-------------|-----------------------------------|-------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------|
+| Shared      | New Contributor                   | What HVE Core is, dev pod, understand the code              | `hve-setup`, custom instructions, `documentation`                                                                                          |
+| Business    | Business Program Manager, TPM     | Research, BRD, PRD, tickets                                 | Meeting intake, hypothesis, risk register, proposal, UX framing, Design Thinking, backlog grooming and sprint plan, `engagement-reporting` |
+| Engineer    | Engineer                          | Plan, implement, review, canvas, merge request              | Research, critique, refine, full RPI, `code-review`, commit and merge conflicts, `hve-builder`                                             |
+| Tech lead   | Tech Lead                         | Architecture decision, code review                          | Diagrams and SLOs, review against plan, `hve-builder`, documentation drift                                                                 |
+| UX designer | UX Designer                       | Frame needs, sketch, handoff to RPI                         | `design-thinking` methods, `accessibility`, design critique                                                                                |
+| Tester      | None; assembled from other guides | Testable acceptance criteria, review against plan, findings | `code-review` for test coverage, `accessibility` review, test tasks in a plan                                                              |
 
 * Full covers every skill in the "Key Skills and Workflows" table of the role guide it follows.
 * Data Scientist, SRE, and Security Architect paths come later.
