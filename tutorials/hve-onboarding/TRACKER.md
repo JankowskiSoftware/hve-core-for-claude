@@ -69,12 +69,12 @@ Status: verified. Needs: Task 3. Covers: R2, R3, R4, R6, R9, R12. Writes: the `s
 
 ### Task 5: Business chapters
 
-Status: built. Needs: Task 3. Covers: R1, R2, R3, R4, R6, R9, R11, R12. Writes: the `stages/` scripts the design gives this task.
+Status: doing. Needs: Task 3. Covers: R1, R2, R3, R4, R6, R9, R11, R12. Writes: the `stages/` scripts the design gives this task.
 
 - [ ] Chapters match the design and the fact sheet, at both levels
 - [ ] Each has a theory page and documentation links
 - [ ] Approval stops and the business commit step are present
-- [x] Self-check passes for these chapters
+- [ ] Self-check passes for these chapters
 
 ### Task 6: Engineer chapters
 
