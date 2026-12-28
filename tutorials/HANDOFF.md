@@ -60,7 +60,7 @@ Get a team productive with HVE Core quickly, without reading the long documentat
 
 ## Next
 
-1. Build the role-based tutorial in [PLAN.md](hve-onboarding/PLAN.md), started with [ORCHESTRATOR-PROMPT.md](hve-onboarding/ORCHESTRATOR-PROMPT.md). It keeps the stages above, the "you approve this" stops, and the business commit step.
+1. Build the role-based tutorial in [PLAN.md](hve-onboarding/PLAN.md), started with [ORCHESTRATOR-PROMPT.md](hve-onboarding/ORCHESTRATOR-PROMPT.md) and tracked in [TRACKER.md](hve-onboarding/TRACKER.md). It keeps the stages above, the "you approve this" stops, and the business commit step.
 2. Try it with a few people from the team without helping them, and fix where they get stuck.
 
 ## Facts to Keep

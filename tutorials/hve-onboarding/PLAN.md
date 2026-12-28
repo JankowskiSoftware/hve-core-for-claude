@@ -1,5 +1,4 @@
 <!-- cspell:ignore devpod -->
-<!-- markdownlint-disable MD004 -->
 
 # Onboarding Tutorial: Structure by Role
 
@@ -27,6 +26,7 @@ flowchart LR
 * A switch chooses **Simple** or **Full**. Full adds steps to the same chapters and adds chapters; Simple never depends on a Full step.
 * Every chapter opens with a theory page (short text and one diagram), then the walkthrough.
 * A path is a list of chapter ids in one file. A chapter is one script in `stages/`.
+* Theory pages and steps link to the matching page on the [HVE Core documentation site](https://microsoft.github.io/hve-core/). `docs/<page>.md` is `/hve-core/docs/<page>`, and a `README.md` is its folder. The site shows upstream, so it lacks what this fork adds, such as GitLab backlog support.
 
 ## Paths
 
@@ -45,37 +45,4 @@ Chapters marked `*` already have a mockup.
 * Data Scientist, SRE, and Security Architect paths come later.
 * HVE Core has no tester guide. The Tester path says only what the listed skills do.
 
-## Work Packages
-
-Run in order. Writers in the same package touch different files.
-
-### Task 1: Facts per role
-
-- [ ] One short fact sheet per path: skills, modes, prompts, and files produced, read from `docs/hve-guide/`, `docs/rpi/`, `docs/design-thinking/`, and the skill files
-
-### Task 2: Design
-
-- [ ] Chapter list per path and level, with step titles
-- [ ] Role and level picker, chapter menu, theory page, diagram style
-- [ ] Stage script format: `level` on a step, theory page, path list
-
-### Task 3: Engine
-
-- [ ] Picker, chapter menu, level switch, theory pages, keeping the live canvas working
-- [ ] Self-check that opens every step of every path at both levels and reports missing targets
-
-### Task 4: Content
-
-- [ ] Shared chapters
-- [ ] Business chapters
-- [ ] Engineer chapters
-- [ ] Tech lead chapters
-- [ ] UX designer chapters
-- [ ] Tester chapters
-
-### Task 5: Verify
-
-- [ ] Self-check passes
-- [ ] One browser pass over each page layout and view, at a wide and a narrow window
-- [ ] Spot-check walkthrough text against the fact sheets
-- [ ] Update [HANDOFF.md](../HANDOFF.md)
+Requirements, tasks, and their state are in [TRACKER.md](TRACKER.md).
