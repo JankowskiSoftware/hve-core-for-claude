@@ -20,9 +20,9 @@
     ],
     files: [PRD],
     docs: {
-      [PRD]: `# Export monthly orders as CSV
+      [PRD]: `# Monthly orders export
 - FR-001: Finance can download one chosen month of orders as CSV.
-- AC-001: A March download includes only March orders and excludes cancelled orders.
+- AC-001: Given March is selected, When Finance presses Download, Then the file holds only March orders, without cancelled ones.
 - CON-001: The file opens in Excel with UTF-8 and a BOM.
 - NFR-001: Stream a large month of about 5,000 orders.`,
       [ADR]: { code: `---
@@ -159,7 +159,7 @@ Revisit if slow exports begin to tie up API connections.
         ],
         text: 'Choose an option and confirm why it wins despite its downsides.',
         more: 'Partial asks for one approval before external writes or handoff records. Manual asks per artifact. Full does not ask. The checks still apply.' },
-      { title: 'Read the ADR', open: ADR, target: 'outcome', add: [ADR],
+      { title: 'Read the ADR', open: ADR, target: 'outcome', add: [ADR, 'docs/planning/adrs/.adr-config.yml'],
         chat: [
           ['tool', 'Sensitive-content, lineage, and frontmatter checks passed.'],
           ['bot', 'Here is the final draft. No earlier ADR changes. Revisit it if slow exports tie up API connections. I will write it unless you object.'],

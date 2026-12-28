@@ -8,7 +8,6 @@
 
 ## Deviations From the Design
 
-* Prompts have no `/hve-core:` prefix, as the chapter brief and the fact sheet say.
 * `diagrams` adds a made-up `compose.yaml`, so the skill has an infrastructure file to read.
 * `adr` writes the file after "I will write it unless you object"; the skill asks approval only for external writes and handoffs.
 * The Code-Review CAUTION stays verbatim, so it keeps the skill's em dashes.

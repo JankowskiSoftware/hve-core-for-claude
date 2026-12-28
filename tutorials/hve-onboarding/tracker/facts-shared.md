@@ -52,7 +52,7 @@ Source: `plugins/base/skills/hve-setup/SKILL.md`, `plugins/base/skills/hve-setup
 ### Custom instructions
 
 * Use `.github/copilot-instructions.md` for repository conventions. Scope file-specific rules with `applyTo`. Skill `hve-builder`, `mode=create`.
-* Prompt: `/hve-builder mode=create targets=.github/instructions/orders.instructions.md For src/orders/**/*.cs require CSV column order to follow FR-001 and tests for quoted fields in #128. Limit the instruction to those files.`
+* Prompt: `/hve-core:hve-builder mode=create targets=.github/instructions/orders.instructions.md For src/orders/**/*.cs require CSV column order to follow FR-001 and tests for quoted fields in #128. Limit the instruction to those files.`
 * Resolve scope, existing guidance and write boundaries. Reuse suitable artifacts where possible. Create from the instruction template with description and matching glob. Run targeted checks, review the saved changes in fresh context by default, verify findings, fix required issues and recheck. Report verdict, limitations and next action.
 * No routine approval pause for this explicit creation. Stop if target, scope, safety or essential evidence remains unresolved. Confirm risky external or destructive actions. Stop on stalled repairs and report what remains.
 * Output here is the requested `.github/instructions/orders.instructions.md` (example of `.github/instructions/<name>.instructions.md`). Default evidence directory is `.copilot-tracking/hve-builder/{{YYYY-MM-DD}}/`. No fixed evidence filename. Reload the window before checking matching instructions in a new chat.
@@ -61,7 +61,7 @@ Source: `docs/hve-guide/lifecycle/setup.md`, `plugins/base/skills/hve-builder/SK
 
 ### Documentation
 
-* Skill `documentation`, `mode=validate`. Prompt: `/documentation mode=validate Check only the attached orders CSV export guide for #128 (FR-001). Focus on accessible tables and links. Validation only, no fixes.`
+* Skill `documentation`, `mode=validate`. Prompt: `/hve-core:documentation mode=validate Check only the attached orders CSV export guide for #128 (FR-001). Focus on accessible tables and links. Validation only, no fixes.`
 * Preset mode starts immediately. Without it, choose a mode and supply the scope, whether validation only, and the primary concern for validation. No routine approval pause here.
 * Run the narrowest applicable local checks including accessibility, sensitive content and responsible AI. Route formal assessments to specialists. Report local outcomes separately from CI evidence. Leave unrun lanes pending, skipped, deferred or unavailable. Never provision missing prerequisites automatically.
 * Record results in `.copilot-tracking/documentation/{{YYYY-MM-DD}}-session.md` and stop. The target page stays unchanged.
@@ -72,15 +72,15 @@ Source: `plugins/delivery/skills/documentation/SKILL.md`, `plugins/delivery/skil
 
 The guide uses short commands. The Shared walkthrough covers a different RPI phase. Suggested additions below can reuse Engineer material.
 
-| Skill          | Guide invocation                       | Shared coverage and suggested topic                      |
-|----------------|----------------------------------------|----------------------------------------------------------|
-| `rpi`          | `/rpi phase=plan`                      | no chapter topic yet, plan FR-001                        |
-| `rpi`          | `/rpi phase=research`                  | no chapter topic yet, research CSV streaming             |
-| `rpi`          | `/rpi phase=implement`                 | no chapter topic yet, implement the export               |
-| `rpi`          | `/rpi phase=review`                    | no chapter topic yet, review against the plan            |
-| `rpi`          | `/rpi phase=full`                      | no chapter topic yet, run the full export lifecycle      |
-| `code-review`  | `/code-review`                         | no chapter topic yet, review the local diff              |
-| `git-workflow` | `/git-workflow mode=commit\|pr-github` | no chapter topic yet, commit and open a GitHub PR        |
+| Skill          | Guide invocation                       | Shared coverage and suggested topic                 |
+|----------------|----------------------------------------|-----------------------------------------------------|
+| `rpi`          | `/rpi phase=plan`                      | no chapter topic yet, plan FR-001                   |
+| `rpi`          | `/rpi phase=research`                  | no chapter topic yet, research CSV streaming        |
+| `rpi`          | `/rpi phase=implement`                 | no chapter topic yet, implement the export          |
+| `rpi`          | `/rpi phase=review`                    | no chapter topic yet, review against the plan       |
+| `rpi`          | `/rpi phase=full`                      | no chapter topic yet, run the full export lifecycle |
+| `code-review`  | `/code-review`                         | no chapter topic yet, review the local diff         |
+| `git-workflow` | `/git-workflow mode=commit\|pr-github` | no chapter topic yet, commit and open a GitHub PR   |
 
 Source: `docs/hve-guide/roles/new-contributor.md` (Key Skills and Workflows), `plugins/base/skills/rpi/SKILL.md`, `plugins/base/skills/code-review/SKILL.md`, `plugins/delivery/skills/git-workflow/SKILL.md`.
 

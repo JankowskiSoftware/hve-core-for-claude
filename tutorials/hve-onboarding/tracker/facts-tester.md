@@ -7,13 +7,13 @@ The example rule for FR-001 is that the export respects the active order filter.
 
 ## Skills used
 
-| Skill           | Invocation                   | Chapter topic                 |
-|-----------------|------------------------------|-------------------------------|
-| `requirements`  | `/requirements mode=prd`     | Testable acceptance criteria  |
-| `rpi`           | `/rpi phase=review`          | Review against plan, findings |
-| `code-review`   | `/code-review`               | Test coverage                 |
-| `accessibility` | `/accessibility mode=review` | Accessibility review          |
-| `rpi`           | `/rpi phase=plan`            | Test tasks in a plan          |
+| Skill           | Invocation                            | Chapter topic                 |
+|-----------------|---------------------------------------|-------------------------------|
+| `requirements`  | `/hve-core:requirements mode=prd`     | Testable acceptance criteria  |
+| `rpi`           | `/hve-core:rpi phase=review`          | Review against plan, findings |
+| `code-review`   | `/hve-core:code-review`               | Test coverage                 |
+| `accessibility` | `/hve-core:accessibility mode=review` | Accessibility review          |
+| `rpi`           | `/hve-core:rpi phase=plan`            | Test tasks in a plan          |
 
 Sources: `docs/hve-guide/roles/business-program-manager.md`, `docs/hve-guide/roles/engineer.md`, `docs/hve-guide/roles/tech-lead.md`, `docs/hve-guide/roles/ux-designer.md`. Skill sources below also cover the invocations.
 
@@ -21,7 +21,7 @@ Sources: `docs/hve-guide/roles/business-program-manager.md`, `docs/hve-guide/rol
 
 ### Testable acceptance criteria
 
-`/requirements mode=prd Resume the Orders CSV Export PRD for #128. Make FR-001 testable with Given-When-Then. Stop after updating the Build draft.`
+`/hve-core:requirements mode=prd Resume the Orders CSV Export PRD for #128. Make FR-001 testable with Given-When-Then. Stop after updating the Build draft.`
 
 * Start with an existing PRD in Build. The skill checks session freshness and previous answers. It shows the PRD CAUTION if still due. Confirm the progress summary's assumptions before continuing. If state is missing or corrupt, confirm reconstruction from the PRD.
 * Answer outstanding questions about scope and expected results. Example question: “Which orders belong in the download?” Answer: “Only orders matching the active filter, across all pages.” If title or scope is unclear, clarify the problem, users, success measures and exclusions before drafting.
@@ -33,7 +33,7 @@ Sources: `plugins/planning/skills/requirements/SKILL.md`, `plugins/planning/skil
 
 ### Review against plan
 
-`/rpi phase=review Review the delivered orders CSV export for #128 against its implementation plan and changes record. Check FR-001 across pages and report test evidence.`
+`/hve-core:rpi phase=review Review the delivered orders CSV export for #128 against its implementation plan and changes record. Check FR-001 across pages and report test evidence.`
 
 * Use the engineer's existing artifacts. Identify the correct set if alternatives are ambiguous. Missing or stale evidence that prevents a credible comparison blocks review. Supply current artifacts before retrying.
 * By default a fresh reviewer compares committed and local changes with plan tasks, requirements, critique if present, changes and validation. PRD citations trigger business alignment checks. The parent verifies evidence before assigning finding IDs and severity.
@@ -44,7 +44,7 @@ Sources: `plugins/base/skills/rpi/SKILL.md`, `plugins/base/skills/rpi/references
 
 ### Findings
 
-Continue the same `/rpi phase=review`. Example freeform reply if the reviewer verified a first-page-only export:
+Continue the same `/hve-core:rpi phase=review`. Example freeform reply if the reviewer verified a first-page-only export:
 
 `Route the #128 FR-001 defect to implementation. Ask for a regression test with paid orders on separate pages and an unpaid order.`
 
@@ -61,7 +61,7 @@ Full adds these chapters to Simple.
 
 ### Code review for test coverage
 
-`/code-review mode=sweep vectors=functional depth=standard Review staged changes for #128. Do the tests catch FR-001 exporting only the first page or including unpaid orders? Separate test presence from execution evidence.`
+`/hve-core:code-review mode=sweep vectors=functional depth=standard Review staged changes for #128. Do the tests catch FR-001 exporting only the first page or including unpaid orders? Separate test presence from execution evidence.`
 
 * Confirm the target if ambiguous. The skill checks local status and untracked files, captures an immutable snapshot of the requested target and opens the Code Review canvas when available. Sweep requires no routine per-area approval.
 * Functional review checks real behavior and failure modes, applicable standards and readiness evidence. It verifies findings, reports severity and consequences and includes the review CAUTION. Missing required evidence or schema or revision conflicts stop review until resolved. Human review and posting boxes stay unchecked. No publishing requested.
@@ -71,7 +71,7 @@ Sources: `plugins/base/skills/code-review/SKILL.md`, `plugins/base/skills/code-r
 
 ### Accessibility review
 
-`/accessibility mode=review scope="Orders export controls" Audit the #128 export button and FR-001 completion message from source only. Flag keyboard and screen reader checks still needed.`
+`/hve-core:accessibility mode=review scope="Orders export controls" Audit the #128 export button and FR-001 completion message from source only. Flag keyboard and screen reader checks still needed.`
 
 * Audit is the default review type. Resolve scope and tier (standard by default), show the planning CAUTION, inventory included and excluded files, identify applicable frameworks and assess each separately. Check for visual labels without semantic equivalents.
 * No routine approval for this source audit. Separate blocking and advisory findings with file and line evidence and remedies. Route unresolved assistive technology checks to human testing. Close with the professional review disclaimer. Separate runtime work requires explicit confirmation before locked npm installation, scanning with `scan.py`, Chrome or NVDA.
@@ -81,7 +81,7 @@ Sources: `plugins/trust-and-safety/skills/accessibility/SKILL.md`, `plugins/trus
 
 ### Test tasks in a plan
 
-`/rpi phase=plan critique=skip Plan regression tests for #128 FR-001 using the existing export suite. Cover mixed statuses across pages and an empty result. Include validation commands.`
+`/hve-core:rpi phase=plan critique=skip Plan regression tests for #128 FR-001 using the existing export suite. Cover mixed statuses across pages and an empty result. Include validation commands.`
 
 * The skill inspects local tests, code, configuration and requirements. It drafts task IDs, dependencies, expected changes and validation. Answer unresolved material decisions by related group, for example whether an empty export should contain headers. Each answer is recorded before continuing. No acknowledgment when decisions are settled.
 * This example assumes sufficient local evidence. Genuine unknowns can trigger research. Unresolvable requirements or critical evidence gaps block readiness. Explicit skip records the critique omission. Human sign-off applies only when required by instructions, domain artifacts or the user. Standalone planning stops before implementation.

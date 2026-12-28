@@ -66,7 +66,7 @@ public sealed class OrderRepository(OrdersDb db)
       - orders-db
   orders-db:
     image: postgres:17`,
-      [PRD]: `# Export monthly orders as CSV
+      [PRD]: `# Monthly orders export
 - BG-001: Cut monthly order reporting from 4 hours to 10 minutes by June.
 - FR-001: Finance can download one chosen month of orders as CSV.
 - AC-001: Given March is selected, When Finance presses Download, Then the file holds only March orders, without cancelled ones.

@@ -41,7 +41,7 @@
         ['', '    // FR-001, AC-001'],
         ['add', '    foreach (var order in orders.Where(o => !o.Cancelled))'],
         ['add', '        await WriteRow(output, order.Date,'],
-        ['add', '            QuoteCsv(order.Customer), order.Total);'],
+        ['add', '            QuoteCsv(KeepAsText(order.Customer)), order.Total);'],
         ['', '}'],
         ['', ''],
         ['add', 'private static string QuoteCsv(string value)'],
@@ -50,6 +50,9 @@
         ['add', `        return "\\"" + value.Replace("\\"", "\\"\\"") + "\\"";`],
         ['add', '    return value;'],
         ['add', '}'],
+        ['add', ''],
+        ['add', 'private static string KeepAsText(string value) =>'],
+        ['add', `    value is ['=' or '+' or '-' or '@', ..] ? "'" + value : value;`],
       ] },
       [session]: [
         '# Documentation drift',

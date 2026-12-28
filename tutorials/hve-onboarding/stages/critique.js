@@ -75,10 +75,8 @@ moments:
       },
       {
         title: 'One question at a time', open: page, target: 'critique_question',
-        add: [state],
         chat: [
           ['you', prompt.replace('\n', '<br>')],
-          ['tool', 'Created <code>state.yaml</code> for <code>orders</code>'],
           ['bot', '<span data-hl="critique_question">What would you ' +
             'change in the sketch based on where the Finance analyst ' +
             'looks after a failed download?</span>'],
@@ -125,7 +123,7 @@ moments:
       },
       {
         title: 'Record decisions and owners', open: notes,
-        target: 'critique_outcome', add: [notes],
+        target: 'critique_outcome', add: [state, notes],
         chat: [
           ['you', 'I’ll update the sketch and ask the analyst to find ' +
             'Retry unaided. We’ll follow up at Monday’s design check-in. ' +

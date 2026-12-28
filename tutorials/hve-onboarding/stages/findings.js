@@ -61,7 +61,7 @@
       {
         title: 'Read the finding',
         text: 'AC-002 describes what Finance should see. The existing test checks only what the CSV writer puts in the file.',
-        more: 'Read the test beside the finding. It checks for a CSV header and no rows. The page message and absence of a download still need test evidence.',
+        more: 'AC-002 was added after the PRD was approved. Read the test beside the finding. It checks for a CSV header and no rows. The page message and absence of a download still need test evidence.',
         open: TEST,
         target: 'choices',
         chat: [

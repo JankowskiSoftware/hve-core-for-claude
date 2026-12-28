@@ -31,7 +31,6 @@
 @* FR-001, AC-001 *@
 <button type="button" disabled="@preparing"
         @onclick="() => Download(month)">Download</button>
-{exportStatus}
 @if (preparing)
 {
     <p>Preparing CSV…</p>
@@ -42,7 +41,6 @@
     <button type="button"
             @onclick="() => Download(requestedMonth)">Retry</button>
 }
-{/}
 
 @code {
     private DateTime month = new(2027, 1, 1);
@@ -94,11 +92,11 @@
         ],
         text: 'Copilot shows the caution before inspecting the source and asks before running probes.',
         more: 'Declining probes leaves actual keyboard behavior and screen reader announcements for human testing.' },
-      { title: 'Read the findings', target: 'exportStatus', open: page,
+      { title: 'Read the findings', target: 'findings', open: page,
         chat: [
           ['tool', `Read <code>${page}</code>`],
           ['bot', 'WCAG 2.2 source review found a label for the month input and native buttons. The excerpt has no controls made from styled links or generic elements.'],
-          ['bot', 'Blocking, partial evidence. Progress and failure appear as plain text with no live region. Keep a status region mounted and update its text when the state changes. Advisory. Show the failed month beside Retry.'],
+          ['bot', '<span data-hl="findings">Blocking, partial evidence. Progress and failure appear as plain text with no live region. Keep a status region mounted and update its text when the state changes. Advisory. Show the failed month beside Retry.</span>'],
         ],
         text: 'The source shows where progress and failure text appears. It also shows why the failure could go unnoticed with a screen reader.',
         more: 'At standard tier, interaction and announcement defects block changed surfaces and are advisory on legacy surfaces. Core probe failures always block. The blocking finding here is partial until someone verifies the announcement.' },

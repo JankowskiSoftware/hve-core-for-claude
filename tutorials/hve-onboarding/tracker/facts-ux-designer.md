@@ -3,12 +3,12 @@
 
 Use the fictional #128 orders CSV export (FR-001) in VS Code Copilot Chat. Prompts assume the All plugin. With a repository copy, drop `hve-core:`. The table preserves the role guide's shorthand and lists alternatives. Run the specific prompts below.
 
-| Skill             | Guide invocation                                                          | Chapter topic                                        |
-|-------------------|---------------------------------------------------------------------------|------------------------------------------------------|
-| `design-thinking` | `/design-thinking mode=coach\|learn\|export\|customer-cards\|rpi-handoff` | Design Thinking methods, handoff to RPI              |
-| `ux-design`       | `/ux-design mode=coach\|artifact`                                         | Frame needs, sketch, handoff to RPI, design critique |
-| `accessibility`   | `/accessibility mode=planning\|review\|coverage\|probe\|verify-intent`    | Accessibility                                        |
-| `rpi`             | `/rpi phase=research`                                                     | Handoff to RPI                                       |
+| Skill             | Guide invocation                                                                   | Chapter topic                                        |
+|-------------------|------------------------------------------------------------------------------------|------------------------------------------------------|
+| `design-thinking` | `/hve-core:design-thinking mode=coach\|learn\|export\|customer-cards\|rpi-handoff` | Design Thinking methods, handoff to RPI              |
+| `ux-design`       | `/hve-core:ux-design mode=coach\|artifact`                                         | Frame needs, sketch, handoff to RPI, design critique |
+| `accessibility`   | `/hve-core:accessibility mode=planning\|review\|coverage\|probe\|verify-intent`    | Accessibility                                        |
+| `rpi`             | `/hve-core:rpi phase=research`                                                     | Handoff to RPI                                       |
 
 Source: `docs/hve-guide/roles/ux-designer.md`, `docs/design-thinking/dt-coach.md`, `docs/rpi/README.md`.
 

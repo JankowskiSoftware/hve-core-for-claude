@@ -34,7 +34,7 @@ Finance copies orders into a spreadsheet by hand.
 {fr}
 - **FR-001:** ${requirement}
 {/}`,
-      [PRD]: `# Orders CSV Export
+      [PRD]: `# Monthly orders export
 {draft}
 > Status: draft | Phase: Build | Request #128 | 2027-01-06
 {/}

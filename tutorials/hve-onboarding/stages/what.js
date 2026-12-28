@@ -19,7 +19,8 @@
       ['New Contributor Guide', 'docs/hve-guide/roles/new-contributor.md'],
       ['Install HVE Core', 'docs/getting-started/install.md'],
     ],
-    files: [README, CSHARP, PLAN],
+    files: [README, CSHARP, PLAN, 'src/Orders/OrderEndpoints.cs', 'src/Orders/OrderRepository.cs',
+      'src/Orders/OrdersPage.razor'],
     docs: {
       [README]: '# Orders\nInternal web shop. The Orders page shows orders for the selected month.',
       [CSHARP]: `---

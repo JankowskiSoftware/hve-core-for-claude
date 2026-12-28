@@ -107,7 +107,7 @@ The selected month can change before the analyst retries.
 - Deeper: checked what the registered route supports (C1).
 - Contrarian: considered a picker change between failure and Retry.`,
       [state]: `project:
-  name: "Monthly orders export"
+  name: "Orders"
   slug: orders
 current:
   method: 9
@@ -137,7 +137,7 @@ tier: "comprehensive"
 ## Artifacts
 - Registered prototype, analyst walkthrough and iteration findings summarized in \`${topic}\`.
 ## Constraints
-- FR-001: download orders for a chosen month.
+- FR-001: download orders for a chosen month. (validated)
 ## Assumptions
 - Unknown: whether production Retry can reuse the original request month.`,
       [topic]: `---

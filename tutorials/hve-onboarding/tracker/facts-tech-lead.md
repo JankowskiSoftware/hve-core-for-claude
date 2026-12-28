@@ -7,7 +7,7 @@ Type the examples in Copilot Chat. Issue #128, FR-001, the implementation choice
 
 ### Architecture decision
 
-`/architecture mode=adr Capture a proposed ADR for orders CSV export (#128, FR-001). Compare streaming from the API with a queued export. No handoff yet.`
+`/hve-core:architecture mode=adr Capture a proposed ADR for orders CSV export (#128, FR-001). Compare streaming from the API with a queued export. No handoff yet.`
 
 * Show the ADR Planning CAUTION verbatim on first entry. Confirm entry mode `capture`, project slug (example `orders-csv`) and template (default `madr-v4`). Resume existing state with a summary. For a completed session ask whether to start fresh or supersede.
 * Ask one content question per turn and wait. Mechanical confirmations may be grouped. Frame asks scope, decider roles, drivers, repository visibility (public/private/unknown) and diagram format (ASCII/Mermaid, reuse a known preference). For MADR check architecturally significant requirements by trigger (yes/no/unclear) across cost, performance, security, compliance, availability, scalability, maintainability and evolvability. Require explicit confirmation of the Frame summary.
@@ -21,7 +21,7 @@ Source: `plugins/planning/skills/architecture/SKILL.md`, `references/adr/workflo
 
 ### Code review
 
-`/code-review mode=sweep Review only my staged orders CSV export changes for #128. Check FR-001, CSV quoting and tests. Keep results local.`
+`/hve-core:code-review mode=sweep Review only my staged orders CSV export changes for #128. Check FR-001, CSV quoting and tests. Keep results local.`
 
 * Confirm target identity before capture. Ask if ambiguous. Inspect status, diff and untracked files while keeping the snapshot scoped to staged changes. Stop on missing required evidence, schema or revision conflicts. Reconcile conflicting human edits with the user.
 * Default standard sweep maps changes by area, reviews functionality plus applicable standards and readiness, verifies evidence and deduplicates findings. Non-functional perspectives require explicit opt-in. Open the Code Review canvas when available and collect feedback at checkpoints and closeout. No required approval for local delivery.
@@ -34,11 +34,11 @@ Source: `plugins/base/skills/code-review/SKILL.md`, `references/review-contract.
 
 ### Diagrams and SLOs
 
-`/architecture mode=diagrams Use the attached infrastructure files to show the orders API and storage for #128 in Mermaid.`
+`/hve-core:architecture mode=diagrams Use the attached infrastructure files to show the orders API and storage for #128 in Mermaid.`
 
 * Ask which folders or services to include if unclear. Resolve format from caller/context then saved preference. If unknown, ask ASCII or Mermaid and wait. Map resources, boundaries and connections from evidence. Return the diagram, legend and key relationships in chat only (Mermaid flowchart here). Create `.copilot-tracking/architecture-diagrams/state.json` if absent when format is chosen and persist a prompted choice. No separate diagram file specified.
 
-`/architecture mode=slo Plan latency and availability objectives and load tests for FR-001 orders CSV export (#128). Use the PRD and estimate peak traffic separately.`
+`/hve-core:architecture mode=slo Plan latency and availability objectives and load tests for FR-001 orders CSV export (#128). Use the PRD and estimate peak traffic separately.`
 
 * Gather business goals, journey, existing NFRs, traffic and relevant accuracy expectations. Cite existing IDs and flag missing inputs as assumptions to validate. No required approval. Define indicators, targets, error budgets, load model, test matrix, observability and backlog. Write `.copilot-tracking/performance-plans/<date>-performance-slo-plan.md`. Tests remain unexecuted.
 
@@ -46,7 +46,7 @@ Source: `plugins/planning/skills/architecture/SKILL.md`, `references/diagrams/di
 
 ### Review against plan
 
-`/rpi phase=review Compare the delivered orders CSV export for #128 with the attached plan and changes log. Verify FR-001 and its tests.`
+`/hve-core:rpi phase=review Compare the delivered orders CSV export for #128 with the attached plan and changes log. Verify FR-001 and its tests.`
 
 * Standalone review skips workflow canvas and session lookup. Resolve ambiguous artifact sets with the user. Missing or stale evidence that prevents comparison blocks review. Check scope, revision, plan markers, critique if present, implementation, tests and cited requirements. Use fresh context by default. Failed required reviewer coverage stops progress until recovered or the user explicitly switches to inline review.
 * Verify evidence, separate execution status from acceptance outcome and record findings as `RV-xxx`. For each actionable user decision show evidence, impact and proposed route. Wait for suggested action, gather more information, skip, finish or free text. Clarify ambiguous answers. Skip rejects the route and retains the finding. Finish defers outstanding decisions. Persist each response as `RD-xxx`. Skip the walkthrough when nothing needs deciding.
@@ -56,7 +56,7 @@ Source: `plugins/base/skills/rpi/SKILL.md`, `references/review.md`, `references/
 
 ### hve-builder
 
-`/hve-builder mode=review Review the attached CSV export instructions for #128. Check applyTo coverage and whether the FR-001 test guidance is actionable.`
+`/hve-core:hve-builder mode=review Review the attached CSV export instructions for #128. Check applyTo coverage and whether the FR-001 test guidance is actionable.`
 
 * Resolve the target and requirements from the attachment and prompt. Check activation, frontmatter, specificity and repository conventions. Run relevant local checks, use fresh-context review by default and verify findings at their cited locations. Return Pass, Revise or Blocked with evidence, limitations and next action. If blocked, identify the smallest missing input. No routine approval. Read-only, chat only.
 
@@ -64,7 +64,7 @@ Source: `plugins/base/skills/hve-builder/SKILL.md`, `references/requirements-cat
 
 ### Documentation drift
 
-`/documentation mode=drift Compare the orders CSV export changes for #128 with the attached API guide. Check FR-001 column order and quoting examples.`
+`/hve-core:documentation mode=drift Compare the orders CSV export changes for #128 with the attached API guide. Check FR-001 column order and quoting examples.`
 
 * Explicit mode skips the opener. Supply changed paths or area, target docs and focus as needed. Map code and config changes to pages, check for missing or stale guidance and recommend edits in chat and `.copilot-tracking/documentation/{{YYYY-MM-DD}}-session.md`. No approval step or documentation edits.
 
@@ -72,7 +72,7 @@ Source: `plugins/delivery/skills/documentation/SKILL.md`, `references/code-doc-m
 
 ### Code review extension (suggested)
 
-`/git-workflow mode=commit action=message-only Draft a commit message for the staged orders CSV export for #128.`
+`/hve-core:git-workflow mode=commit action=message-only Draft a commit message for the staged orders CSV export for #128.`
 
 * Inspect staged changes only. If empty, return `No changes to commit.` and stop. Otherwise show a fenced Conventional Commit message. Chat only, no staging, commit or approval prompt.
 
@@ -80,14 +80,14 @@ Source: `plugins/delivery/skills/git-workflow/SKILL.md`, `references/commit-mess
 
 ## Key Skills and Workflows
 
-| Skill           | Invocation                                                                         | Chapter topic                            |
-| --------------- | ---------------------------------------------------------------------------------- | ---------------------------------------- |
-| `architecture`  | `/architecture mode=adr\|review\|c4\|diagrams\|slo\|isa95\|telemetry`              | Architecture decision, Diagrams and SLOs |
-| `code-review`   | `/code-review`                                                                     | Code review                              |
-| `rpi`           | `/rpi phase=research\|plan\|review\|refine\|full`                                  | Review against plan                      |
-| `hve-builder`   | `/hve-builder mode=create\|improve\|refactor\|review\|validate\|conformance-tests` | hve-builder                              |
-| `documentation` | `/documentation mode=audit\|drift\|validate\|author\|spell-check`                  | Documentation drift                      |
-| `git-workflow`  | `/git-workflow mode=commit\|pr-github\|pr-ado\|gitlab`                             | Code review (suggested Full step)        |
+| Skill           | Invocation                                                                                  | Chapter topic                            |
+|-----------------|---------------------------------------------------------------------------------------------|------------------------------------------|
+| `architecture`  | `/hve-core:architecture mode=adr\|review\|c4\|diagrams\|slo\|isa95\|telemetry`              | Architecture decision, Diagrams and SLOs |
+| `code-review`   | `/hve-core:code-review`                                                                     | Code review                              |
+| `rpi`           | `/hve-core:rpi phase=research\|plan\|review\|refine\|full`                                  | Review against plan                      |
+| `hve-builder`   | `/hve-core:hve-builder mode=create\|improve\|refactor\|review\|validate\|conformance-tests` | hve-builder                              |
+| `documentation` | `/hve-core:documentation mode=audit\|drift\|validate\|author\|spell-check`                  | Documentation drift                      |
+| `git-workflow`  | `/hve-core:git-workflow mode=commit\|pr-github\|pr-ado\|gitlab`                             | Code review (suggested Full step)        |
 
 Source: `docs/hve-guide/roles/tech-lead.md`. The Full extension gives the guide's Git workflow a place in the existing Code review chapter.
 

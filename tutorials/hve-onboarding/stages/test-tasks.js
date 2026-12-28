@@ -20,7 +20,7 @@
     links: [['rpi skill', 'docs/reference/skills/rpi.md']],
     files: [PRD, EXPORT_TESTS, ENDPOINT_TESTS, 'src/Orders/OrderExport.cs', 'src/Orders/OrderEndpoints.cs', 'src/Orders/OrdersPage.razor'],
     docs: {
-      [PRD]: `# Export monthly orders as CSV
+      [PRD]: `# Monthly orders export
 ## Requirement
 - FR-001: Finance can download one chosen month of orders as CSV.
 ## Acceptance Criteria
@@ -35,10 +35,10 @@
 ## Phase Checklist
 ### [ ] P01: Export endpoint
 **Changes in the map:** Order query, CSV writer and export tests.
-- [ ] P01-T01: Query one month
-- [ ] P01-T02: Write the CSV
+- [x] P01-T01: Query one month
+- [x] P01-T02: Write the CSV
 {test_task}
-- [ ] **P01-T03: Tests for FR-001**
+- [ ] **P01-T04: Tests for FR-001**
 **Goals:** Cover mixed statuses and an empty month.
 **Requirements:** FR-001, AC-001 and AC-002 in \`${PRD}\`.
 **Details:**
@@ -48,9 +48,9 @@
 **References:** \`OrderExport.cs\`, \`OrderEndpoints.cs\` and \`OrdersPage.razor\`.
 **Dependencies:** P01-T01 and P01-T02. The page task P02-T01 uses the empty response to show the message.
 {/}
-### [ ] P02: Download button
+### [x] P02: Download button
 **Dependencies:** P01.
-- [ ] P02-T01: Add Download next to the month picker
+- [x] P02-T01: Add Download next to the month picker
 ## User Decisions and Requirements
 - D1: The order date decides the month.
 - D2: Check an empty month at the CSV writer and at the endpoint.
@@ -78,13 +78,13 @@
           ['you', 'Both. Keep WriteCsv_EmptyMonth_WritesHeaderOnly for the writer. At the endpoint, check that no file downloads so the page can say “No orders in this month”.'],
           ['tool', `Saved <code>${PLAN}</code>.`],
         ],
-        text: 'Read P01-T03 to see how FR-001 turns into test work.',
+        text: 'Read P01-T04 to see how FR-001 turns into test work.',
         more: 'The task names the existing tests to use, the endpoint case to add and the work it depends on.' },
       { title: 'No test ran yet', target: 'plan_stop', open: PLAN,
         chat: [
-          ['bot', '<span data-hl="plan_stop">P01-T03 is ready. Test code and test runs belong to implementation.</span>'],
+          ['bot', '<span data-hl="plan_stop">P01-T04 is ready. Test code and test runs belong to implementation.</span>'],
         ],
-        text: 'Planning stops here. The plan names <code>dotnet test tests/Orders.Tests</code> to run later; nothing was written or run.',
+        text: 'Planning stops here. The plan names <code>dotnet test tests/Orders.Tests</code> to run later; no test was written or run.',
         more: `<code>critique=skip</code> left out the independent review of the plan. To continue, a developer starts <code>/hve-core:rpi phase=implement</code> with <code>${PLAN}</code>.` },
     ],
   };

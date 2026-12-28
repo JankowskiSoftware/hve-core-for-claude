@@ -44,8 +44,12 @@
         ['add', '    var orders = await repo.ForMonth(month);'],
         ['add', '    // FR-001, AC-001'],
         ['add', '    foreach (var order in orders.Where(o => !o.Cancelled))'],
-        ['add', '        await WriteRow(output, order);'],
+        ['add', '        await WriteRow(output, order.Date,'],
+        ['add', '            KeepAsText(order.Customer), order.Total);'],
         ['add', '}'],
+        ['add', ''],
+        ['add', 'private static string KeepAsText(string value) =>'],
+        ['add', `    value is ['=' or '+' or '-' or '@', ..] ? "'" + value : value;`],
       ] },
       [repo]: { code: [
         ['add', 'public Task<List<Order>> ForMonth(Month month) =>'],

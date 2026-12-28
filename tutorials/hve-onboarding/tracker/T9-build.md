@@ -9,7 +9,6 @@ Commits: none yet.
 
 ## Deviations From the Design
 
-* Prompts have no `/hve-core:` prefix: learners use GitHub Copilot in Visual Studio Code.
 * `criteria` has an extra step, "Read the caution", so the verbatim PRD caution does not push the question out of view.
 * `findings` step titles are rephrased: the review log opens only after the decision, and the finding is a test gap, not a proven defect.
 
