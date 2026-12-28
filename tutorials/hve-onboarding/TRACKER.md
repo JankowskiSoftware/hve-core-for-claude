@@ -78,11 +78,11 @@ Status: verified. Needs: Task 3. Covers: R1, R2, R3, R4, R6, R9, R11, R12. Write
 
 ### Task 6: Engineer chapters
 
-Status: built. Needs: Task 3. Covers: R1, R2, R3, R4, R6, R7, R9, R12. Writes: the `stages/` scripts the design gives this task.
+Status: verified. Needs: Task 3. Covers: R1, R2, R3, R4, R6, R7, R9, R12. Writes: the `stages/` scripts the design gives this task.
 
-- [ ] Chapters match the design and the fact sheet, at both levels
-- [ ] Each has a theory page and documentation links
-- [ ] Self-check passes for these chapters
+- [x] Chapters match the design and the fact sheet, at both levels
+- [x] Each has a theory page and documentation links
+- [x] Self-check passes for these chapters
 
 ### Task 7: Tech lead chapters
 
@@ -111,7 +111,7 @@ Status: verified. Needs: Task 3. Covers: R1, R2, R4, R6, R9, R12. Writes: the `s
 
 ### Task 10: Whole tutorial
 
-Status: todo. Needs: Task 4 to Task 9. Covers: every requirement. Writes: `tracker/T10-verify.md`, `../HANDOFF.md`.
+Status: doing. Needs: Task 4 to Task 9. Covers: every requirement. Writes: `tracker/T10-verify.md`, `../HANDOFF.md`.
 
 - [ ] Self-check passes for every path and level
 - [ ] One browser pass over each page layout and view looks right, at a wide and a narrow window
