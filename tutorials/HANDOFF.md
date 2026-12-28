@@ -60,10 +60,8 @@ Get a team productive with HVE Core quickly, without reading the long documentat
 
 ## Next
 
-1. Get the user's feedback on the mockups.
-2. Add the missing stages (Understand, Research, PRD, Tickets) and the "you approve this" stops for the PRD and ticket list; add the business commit step.
-3. Add the automatic step check that `rpi-canvas` has.
-4. Try it with a few people from the team without helping them, and fix where they get stuck.
+1. Build the role-based tutorial in [PLAN.md](hve-onboarding/PLAN.md), started with [ORCHESTRATOR-PROMPT.md](hve-onboarding/ORCHESTRATOR-PROMPT.md). It keeps the stages above, the "you approve this" stops, and the business commit step.
+2. Try it with a few people from the team without helping them, and fix where they get stuck.
 
 ## Facts to Keep
 
