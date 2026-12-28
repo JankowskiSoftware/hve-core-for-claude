@@ -2,47 +2,78 @@
 // All content is made up.
 (window.STAGES ||= []).push(() => {
   const CODE = 'src/Orders/OrderExport.cs';
-  const changed = [['A', CODE], ['M', 'src/Orders/OrdersPage.razor'], ['A', 'tests/OrderExportTests.cs']];
+  const PAGE = 'src/Orders/OrdersPage.razor';
+  const ENDPOINTS = 'src/Orders/OrderEndpoints.cs';
+  const TESTS = 'tests/Orders.Tests/OrderExportTests.cs';
+  const branch = 'feature/128-orders-csv';
+  const title = 'feat(orders): export monthly orders as CSV';
+  const description = 'Finance can download one chosen month of orders as CSV from the Orders page (FR-001). The export leaves out cancelled orders.';
+  const changed = [['A', CODE], ['M', PAGE], ['M', ENDPOINTS], ['A', TESTS]];
+  const commit = '/hve-core:git-workflow mode=commit Commit the #128 orders CSV changes.';
+  const push = `/hve-core:git-workflow mode=merge Push ${branch} to origin for #128.`;
+  const merge = '/hve-core:git-workflow mode=merge operation=merge branch=main conflict-stop=true Merge main into my #128 branch and pause for conflict review.';
+  const mr = `/hve-core:git-workflow mode=gitlab Create a GitLab MR from ${branch} to main titled "${title}" referencing #128 and FR-001.`;
 
   return {
-    id: 'mr', label: 'Merge request', role: 'Developer', branch: 'feature/128-orders-csv',
+    id: 'mr', label: 'Merge request', role: 'Developer', branch,
     theory: {
-      title: 'Three separate asks',
-      text: ['**Commit**, **push**, and **merge request** are separate asks. A teammate merges.'],
+      title: 'From a local commit to a merge request',
+      text: ['Commit the changes you reviewed, push the branch to GitLab, then ask for a merge request. Each action needs its own request so you can check what you are about to share.'],
       flow: ['Commit', 'Push', 'Merge request', 'A teammate merges'],
       back: 'changes requested',
     },
     links: [['git-workflow skill', 'docs/reference/skills/git-workflow.md'], ['Engineer guide', 'docs/hve-guide/roles/engineer.md']],
-    files: [CODE, 'src/Orders/OrdersPage.razor', 'tests/OrderExportTests.cs', 'README.md'],
-    newFiles: [CODE, 'tests/OrderExportTests.cs'],
+    files: [CODE, PAGE, ENDPOINTS, TESTS],
+    newFiles: [CODE, TESTS],
     docs: {
-      [CODE]: { code: [['add', 'public async Task WriteCsv(Month month, Stream output)'], ['add', '{'],
-        ['add', '    var orders = await repo.ForMonth(month);'], ['add', '    orders = orders.Where(o => !o.Cancelled);  // FR-001'], ['add', '    …'], ['add', '}']] },
-      'gitlab:mr': `<p class="muted">shop / orders › Merge requests › !42</p><h1>feat(orders): export monthly orders as CSV</h1>
-<p><span class="badge ok">Open</span> <code>feature/128-orders-csv</code> → <code>main</code></p>
-<div data-hl="desc"><p>Finance can download one month of orders from the Orders page. Cancelled orders are not included (FR-001).</p><p>Closes #128</p></div>
+      [CODE]: { code: [
+        ['add', 'public async Task WriteCsv(Month month, Stream output)'], ['add', '{'],
+        ['add', '    var orders = (await repo.ForMonth(month)).Where(o => !o.Cancelled);  // FR-001, AC-001'],
+        ['add', '    await using var w = new StreamWriter(output, Utf8WithBom, leaveOpen: true);'],
+        ['add', '    await w.WriteLineAsync("date,customer,total");'],
+        ['add', '    foreach (var o in orders)'], ['add', '        await w.WriteLineAsync(Row(o));'], ['add', '}'],
+      ] },
+      'gitlab:mr': `<p class="muted">shop / orders › Merge requests › !42</p><h1>${title}</h1>
+<p><span class="badge ok">Open</span> <code>${branch}</code> → <code>main</code> · 2027-01-12</p>
+<div data-hl="desc"><p>${description}</p><p>The CSV export tests passed.</p><p>Closes #128</p></div>
 <div class="box"><span class="badge ok">✓</span> Pipeline passed</div>
 <div class="box" data-hl="merge"><button class="glbtn" disabled>Approve</button> <button class="glbtn blue" disabled>Merge</button> <span class="muted">Waiting for a teammate</span></div>`,
     },
     steps: [
       { title: 'See what you will send', target: 'scm', side: 'scm', open: CODE, scm: changed,
-        text: '<b>Source Control</b> lists every changed file. Check that nothing else slipped in.',
-        more: '<code>A</code> is a new file, <code>M</code> a changed one.' },
-      { title: 'Commit and push', target: 'chatbox', side: 'scm', open: CODE, scm: changed, input: '/git-workflow mode=commit and push this branch',
-        text: 'Ask Copilot to commit and push. A merge request needs the branch on GitLab.',
-        more: 'Opening a merge request does not push the branch for you.' },
-      { title: 'Open the merge request', target: 'created', side: 'scm', open: CODE, scm: [],
-        chat: [['you', '<code>/git-workflow mode=commit</code> and push this branch'], ['tool', 'Ran <code>git commit</code> and <code>git push</code>'],
-          ['you', '<code>/git-workflow mode=gitlab</code> open a merge request'], ['bot', 'Title: <b>feat(orders): export monthly orders as CSV</b>. Create it?'],
-          ['you', 'Yes.'], ['bot', '<span data-hl="created">Created <u>!42</u>.</span>']],
-        text: 'Copilot drafts it and <b>asks before creating</b>.',
-        more: 'HVE Core can create, update and comment on merge requests.' },
+        text: 'Check the changed files in <b>Source Control</b> before you commit. Keep the commit focused on #128.',
+        more: '<code>A</code> marks an added file and <code>M</code> marks a modified file. In the export, the FR-001 comment links the code to the requirement.' },
+      { title: 'Commit', target: 'commit_message', side: 'scm', open: CODE, scm: [],
+        chat: [['you', commit], ['bot', `Proposed paths:<br>${changed.map(([, path]) => `<code>${path}</code>`).join('<br>')}`],
+          ['you', 'Stage those paths.'],
+          ['bot', `The staged paths match that list. Commit them with this message?<div data-hl="commit_message"><code>${title}</code><br><br>- add the monthly CSV download (FR-001)<br><br>📦 - Generated by Copilot</div>`],
+          ['you', 'Yes, commit those staged paths.'], ['tool', 'Created the local commit.']],
+        text: 'Select the files to stage, then confirm the exact staged set and message before Copilot commits.',
+        more: '<code>mode=commit</code> creates a local commit and never pushes it. FR-001 in the message gives reviewers a way back to the requirement.' },
+      { title: 'Push', target: 'pushed', side: 'scm', open: CODE, scm: [],
+        chat: [['you', push], ['tool', `<span data-hl="pushed">Pushed <code>${branch}</code> to <code>origin</code>.</span>`]],
+        text: 'Name the branch and remote in your push request. GitLab needs the branch before it can open the merge request.',
+        more: '<code>mode=merge</code> can make an ordinary push when you explicitly ask. If the remote rejects it, Copilot stops and reports the reason.' },
+      { title: 'Resolve a merge conflict', full: true, target: 'conflict_review', side: 'scm', open: CODE,
+        chat: [['you', merge],
+          ['bot', `<div data-hl="conflict_review"><b>Example conflict checklist</b><ul>
+<li><code>${PAGE}</code>: keep the month picker markup from main and put Download beside it.</li>
+<li>Review the staged diff and check that Download uses the selected month.</li>
+</ul>Confirm whether to continue the merge or abort.</div>`]],
+        text: 'If bringing in <code>main</code> causes a conflict, review what Copilot kept from each side. Decide whether to continue the merge or abort.',
+        more: 'With <code>conflict-stop=true</code>, Copilot explains its resolutions and pauses for review. A finished merge is a new local commit, so push again before you open the merge request.' },
+      { title: 'Open the merge request', target: 'created', side: 'scm', open: CODE,
+        chat: [['you', mr],
+          ['bot', `Create this GitLab merge request?<br><code>${branch}</code> → <code>main</code><br><b>${title}</b><br>${description}<br>The CSV export tests passed.<br>Closes #128`],
+          ['you', 'Yes, create it.'], ['tool', '<span data-hl="created">Created <u>!42</u>.</span>']],
+        text: 'Check the source, target, title and description. Copilot waits for your confirmation before creating the merge request.',
+        more: 'The GitLab workflow needs Python 3.12 or later, <code>GITLAB_URL</code>, the project from <code>GITLAB_PROJECT</code> or origin, and a GitLab sign-in.' },
       { title: 'Read it in GitLab', target: 'desc', open: 'gitlab:mr',
-        text: 'The description says in plain words what was built. Business people can read it too.',
-        more: '<code>Closes #128</code> closes the issue when the request is merged.' },
+        text: 'Read the description in GitLab and check that it explains what Finance can do and points back to FR-001.',
+        more: '<code>Closes #128</code> tells GitLab to close the issue when the merge request is merged.' },
       { title: 'A teammate merges', target: 'merge', open: 'gitlab:mr',
-        text: 'A person reviews, approves and merges. <b>Copilot cannot.</b>',
-        more: 'If they ask for changes, go back to the chat and repeat: change, commit, push.' },
+        text: 'A teammate reviews the diff and pipeline, then approves and merges in GitLab. The approval and merge are human actions.',
+        more: 'If the reviewer asks for changes, update the code, commit and push to the same branch. GitLab updates !42 with the new commits.' },
     ],
   };
 });
