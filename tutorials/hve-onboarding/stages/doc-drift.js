@@ -3,7 +3,7 @@
   const guide = 'docs/orders-export-guide.md';
   const source = 'src/Orders/OrderExport.cs';
   const session = '.copilot-tracking/documentation/2027-01-12-session.md';
-  const prompt = '/documentation mode=drift Compare ' + guide + ' with changes in ' +
+  const prompt = '/hve-core:documentation mode=drift Compare ' + guide + ' with changes in ' +
     source + ' on ' + branch + '. Check column order, quoting, and cancelled orders for FR-001.';
   const suggestions = [
     'Replace `customer,date,total` with `date,customer,total`.',
@@ -18,7 +18,7 @@
       title: 'Find what the guide missed',
       text: [
         'A stale CSV example can lead someone to import the right file into the wrong columns. Missing rules for quotes or cancelled orders can also make a valid export look wrong.',
-        'Use `/documentation mode=drift` to compare a code change with the guide people use. Copilot suggests edits and saves them in a session record for later review.',
+        'Use `/hve-core:documentation mode=drift` to compare a code change with the guide people use. Copilot suggests edits and saves them in a session record for later review.',
       ],
       flow: ['Changed files', 'Related pages', 'Stale or missing text', 'Suggestions'],
     },

@@ -7,8 +7,8 @@
   const COMPOSE = 'compose.yaml';
   const STATE = '.copilot-tracking/architecture-diagrams/state.json';
   const PLAN = '.copilot-tracking/performance-plans/2027-01-08-performance-slo-plan.md';
-  const diagramPrompt = '/architecture mode=diagrams Use the attached files to show the Orders API and storage for #128.';
-  const sloPrompt = '/architecture mode=slo Plan latency and availability objectives and load tests for FR-001 orders CSV export (#128). Use the attached PRD and estimate peak traffic separately.';
+  const diagramPrompt = '/hve-core:architecture mode=diagrams Use the attached files to show the Orders API and storage for #128.';
+  const sloPrompt = '/hve-core:architecture mode=slo Plan latency and availability objectives and load tests for FR-001 orders CSV export (#128). Use the attached PRD and estimate peak traffic separately.';
   const caution = 'This plan is an assistive artifact and does not replace professional performance, reliability, or SRE review. Validate SLO targets, error budgets, and rollback triggers with the owning team before acting on them.';
 
   return {

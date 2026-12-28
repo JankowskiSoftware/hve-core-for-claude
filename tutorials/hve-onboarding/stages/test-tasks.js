@@ -5,7 +5,7 @@
   const PLAN = '.copilot-tracking/plans/2027-01-11/orders-csv-export-plan.md';
   const EXPORT_TESTS = 'tests/Orders.Tests/OrderExportTests.cs';
   const ENDPOINT_TESTS = 'tests/Orders.Tests/OrderEndpointsTests.cs';
-  const PROMPT = '/rpi phase=plan critique=skip Plan regression tests for #128 FR-001 using the existing export suite. Cover mixed statuses and an empty month. Include validation commands.';
+  const PROMPT = '/hve-core:rpi phase=plan critique=skip Plan regression tests for #128 FR-001 using the existing export suite. Cover mixed statuses and an empty month. Include validation commands.';
 
   return {
     id: 'test-tasks', label: 'Test tasks in a plan', role: 'Tester', branch: 'feature/128-orders-csv',
@@ -85,7 +85,7 @@
           ['bot', '<span data-hl="plan_stop">P01-T03 is ready. Test code and test runs belong to implementation.</span>'],
         ],
         text: 'Planning stops here. The plan names <code>dotnet test tests/Orders.Tests</code> to run later; nothing was written or run.',
-        more: `<code>critique=skip</code> left out the independent review of the plan. To continue, a developer starts <code>/rpi phase=implement</code> with <code>${PLAN}</code>.` },
+        more: `<code>critique=skip</code> left out the independent review of the plan. To continue, a developer starts <code>/hve-core:rpi phase=implement</code> with <code>${PLAN}</code>.` },
     ],
   };
 });

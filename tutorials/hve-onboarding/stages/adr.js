@@ -2,7 +2,7 @@
   const PRD = 'docs/project-planning/orders-export.md';
   const ADR = 'docs/planning/adrs/0001-stream-orders-csv.md';
   const STATE = '.copilot-tracking/adr-plans/orders-csv/state.json';
-  const prompt = '/architecture mode=adr Capture a proposed ADR for orders CSV (#128, FR-001). Compare streaming from the API with a queued export. No handoff yet.';
+  const prompt = '/hve-core:architecture mode=adr Capture a proposed ADR for orders CSV (#128, FR-001). Compare streaming from the API with a queued export. No handoff yet.';
 
   return {
     id: 'adr', label: 'Record the decision', role: 'Tech lead', branch: 'main',

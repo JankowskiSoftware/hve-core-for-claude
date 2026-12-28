@@ -14,7 +14,7 @@
       title: 'Decide what happens next',
       text: [
         'Every finding gets your decision. For FR-001, the review finds a gap in test coverage. Finance should see “No orders in this month” with no download, and the tests leave that behavior unproven.',
-        'In Copilot Chat, `/rpi phase=review` suggests a route and asks you to decide. The review log saves your decision so the Orders team knows what to do next.',
+        'In Copilot Chat, `/hve-core:rpi phase=review` suggests a route and asks you to decide. The review log saves your decision so the Orders team knows what to do next.',
       ],
       flow: [
         'Finding\nWhat needs work',
@@ -65,7 +65,7 @@
         open: TEST,
         target: 'choices',
         chat: [
-          ['you', '<code>/rpi phase=review</code> Review the delivered orders CSV export for #128 against its plan and changes record. Check the test evidence for FR-001.'],
+          ['you', '<code>/hve-core:rpi phase=review</code> Review the delivered orders CSV export for #128 against its plan and changes record. Check the test evidence for FR-001.'],
           ['bot', '<b>RV-002 [Medium]</b> No test proves that AC-002 shows “No orders in this month” and skips the download.<br><br><div data-hl="choices">What should happen with RV-002?<br><b>Use suggested action</b> (implement)<br>Gather more information<br>Skip this item<br>Finish review decisions<br>Or type a reply.</div>'],
         ],
       },
@@ -94,9 +94,9 @@
         more: 'HVE Core does not run tests or file defects here. The regression test is work for the implementation run.',
         open: REVIEW,
         target: 'chatbox',
-        input: '/rpi phase=implement',
+        input: '/hve-core:rpi phase=implement',
         chat: [
-          ['bot', 'Saved RD-002 for RV-002. When you are ready to address the test gap, start a separate run with <code>/rpi phase=implement</code>.'],
+          ['bot', 'Saved RD-002 for RV-002. When you are ready to address the test gap, start a separate run with <code>/hve-core:rpi phase=implement</code>.'],
         ],
       },
     ],

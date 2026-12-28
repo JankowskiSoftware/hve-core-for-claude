@@ -42,14 +42,14 @@
       },
       {
         title: 'Ask for a review', open: ORDERS, target: 'chatbox',
-        input: '/hve-builder mode=review ' + REQUEST,
+        input: '/hve-core:hve-builder mode=review ' + REQUEST,
         text: 'Attach the open file in Copilot Chat and name what to check.',
         more: '<code>mode=review</code> gives Copilot a read-only task. The fresh reviewer reads the file without the author’s rationale.',
       },
       {
         title: 'Read the verdict', open: ORDERS, target: 'ordersVerdict',
         chat: [
-          ['you', '<code>/hve-builder mode=review</code> ' + REQUEST + '<br>Attached: <code>' + ORDERS + '</code>'],
+          ['you', '<code>/hve-core:hve-builder mode=review</code> ' + REQUEST + '<br>Attached: <code>' + ORDERS + '</code>'],
           ['bot', '<div data-hl="ordersVerdict"><b>Revise</b><br>Verified the fresh reviewer’s findings against <code>' + ORDERS + '</code>.' +
             '<p><b>Medium · Required · Context &amp; Load-Timing Discipline</b><br>' +
             'Line 3 matches <code>src/Orders/**/*.cs</code> and misses <code>' + TEST + '</code>. ' +
