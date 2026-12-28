@@ -1,5 +1,7 @@
 # HVE Core Onboarding Handoff
 
+<!-- cspell:ignore devfile devpod -->
+
 ## Goal
 
 Get a team productive with HVE Core quickly, without reading the long documentation first.
@@ -12,14 +14,14 @@ Get a team productive with HVE Core quickly, without reading the long documentat
 
 ## Done
 
-| Item               | Where                                                 | Notes                                                                                                                                                                          |
-|--------------------|-------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Canvas tutorial    | [rpi-canvas](rpi-canvas/README.md)                    | Sidebar version and guided version with pop-ups and arrows                                                                                                                     |
-| Tutorial mockups   | [hve-onboarding](hve-onboarding/)                     | Open `index.html`, or `node serve.mjs` for the live canvas: BRD, custom instructions, RPI on an issue, RPI canvas, and merge request stages; awaiting the go-ahead on the look |
-| Claude Code port   | [plugins/claude-code](../plugins/claude-code/)        | Skills, agents, rules, and canvases, plus opening canvases in the browser                                                                                                      |
-| GitLab backlog     | [backlog skill](../plugins/delivery/skills/backlog/)  | Issues and epics through `glab`; not run against a real server                                                                                                                 |
-| Open a canvas      | [open-canvas.mjs](../scripts/plugins/open-canvas.mjs) | Opens a canvas without a Copilot session                                                                                                                                       |
-| Integration branch | `main-copilot`                                        | Holds all of the above                                                                                                                                                         |
+| Item               | Where                                                 | Notes                                                                                                                                                                                         |
+|--------------------|-------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Canvas tutorial    | [rpi-canvas](rpi-canvas/README.md)                    | Sidebar version and guided version with pop-ups and arrows                                                                                                                                    |
+| Tutorial mockups   | [hve-onboarding](hve-onboarding/)                     | Open `index.html`, or `node serve.mjs` for the live canvas: BRD, dev pod setup, custom instructions, RPI on an issue, RPI canvas, and merge request stages; awaiting the go-ahead on the look |
+| Claude Code port   | [plugins/claude-code](../plugins/claude-code/)        | Skills, agents, rules, and canvases, plus opening canvases in the browser                                                                                                                     |
+| GitLab backlog     | [backlog skill](../plugins/delivery/skills/backlog/)  | Issues and epics through `glab`; not run against a real server                                                                                                                                |
+| Open a canvas      | [open-canvas.mjs](../scripts/plugins/open-canvas.mjs) | Opens a canvas without a Copilot session                                                                                                                                                      |
+| Integration branch | `main-copilot`                                        | Holds all of the above                                                                                                                                                                        |
 
 ## Decisions
 
@@ -40,6 +42,7 @@ Get a team productive with HVE Core quickly, without reading the long documentat
 | BRD                     | Business                 | Write and review it             | `docs/project-planning/<name>-brd.md` |
 | PRD                     | Business                 | Turn the BRD into a PRD         | `docs/project-planning/<name>.md`     |
 | Tickets                 | Business, then developer | Split the PRD, check, create    | `handoff.md`, then GitLab issues      |
+| Dev pod setup           | Developer                | Know the devfile and scripts    | `devfile.yaml`, `scripts/devpod/`     |
 | Custom instructions     | Developer                | See repo rules shape an answer  | `.github/` instruction files          |
 | Plan, Implement, Review | Developer                | RPI on one issue                | `.copilot-tracking/` files            |
 | Canvas                  | Developer                | Answer and comment on the plan  | RPI Workflow canvas in the browser    |
@@ -67,6 +70,7 @@ Get a team productive with HVE Core quickly, without reading the long documentat
 * The `backlog` skill reads, creates, and updates GitLab issues through `glab`.
 * The `git-workflow` GitLab tool handles merge requests and pipelines but has no approve or merge command; people do both in GitLab. Opening a merge request does not push the branch.
 * That tool needs Python 3.12 or later, `GITLAB_URL`, and a sign-in; see [gitlab.md](../plugins/delivery/skills/git-workflow/references/gitlab.md).
+* The dev pod stage is made up (devfile, image, scripts, proxy secret); compare it with the real pod before a team sees it.
 * GitLab issue creation has not been run against a real server; check it before the tutorial promises it.
 * How a person opens the canvas page from the dev pod has not been tried.
 * The mockup chat is written from the skill files and was not replayed in GitHub Copilot.

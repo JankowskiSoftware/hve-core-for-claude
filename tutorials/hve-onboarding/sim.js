@@ -135,6 +135,7 @@ function show() {
   const chat = $('#chat'), first = chat.querySelector('.fresh');
   if (first) chat.scrollTop += first.getBoundingClientRect().top - chat.getBoundingClientRect().top - 8;
   if (live) return void prepare(stage, n);
+  turn++; // drops a canvas step still being prepared
   if (!target()) console.error(`Missing target "${step.target}" in ${stage.id} step ${n + 1}`);
   place();
 }
