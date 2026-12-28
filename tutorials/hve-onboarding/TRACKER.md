@@ -61,11 +61,11 @@ Status: verified. Needs: Task 2. Covers: R2, R4, R5, R7, R8, R12. Writes: `sim.j
 
 ### Task 4: Shared chapters
 
-Status: built. Needs: Task 3. Covers: R2, R3, R4, R6, R9, R12. Writes: the `stages/` scripts the design gives this task.
+Status: verified. Needs: Task 3. Covers: R2, R3, R4, R6, R9, R12. Writes: the `stages/` scripts the design gives this task.
 
-- [ ] Chapters match the design and the fact sheet, at both levels
-- [ ] Each has a theory page and documentation links
-- [ ] Self-check passes for these chapters
+- [x] Chapters match the design and the fact sheet, at both levels
+- [x] Each has a theory page and documentation links
+- [x] Self-check passes for these chapters
 
 ### Task 5: Business chapters
 
