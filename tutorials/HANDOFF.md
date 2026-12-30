@@ -1,4 +1,4 @@
-# HVE Core Onboarding Handoff
+# HVE Core Handoff
 
 <!-- cspell:ignore devfile -->
 
@@ -44,6 +44,17 @@ node check.mjs               # every step of every path at both levels, in headl
 node check.mjs plan review   # only these chapter ids
 node serve.mjs --check       # the live canvas starts
 ```
+
+## Plugin Distribution
+
+The teams get HVE Core as a plugin, from their own copy of the repository used as a marketplace. The canvas must also open in the browser, by hand and at the points where skills open it now.
+
+1. Spike: a plugin in VS Code starts a canvas server from its own folder, and the agent calls it. Step 3 depends on the result.
+2. Manual opening: move `scripts/plugins/open-canvas.mjs` into a new skill, `plugins/base/skills/open-canvas/`.
+3. Automatic opening: a smaller Copilot version of [host.mjs](../plugins/claude-code/canvas/host.mjs) in `plugins/base`, offering the same canvas tools, so skill text barely changes. The manifest sync script must allow it. `chat.canvases.enabled` goes off so canvases do not open twice.
+4. Rollout: copy into the fresh upstream clone, add it as a marketplace, enable the plugin in the team repository.
+
+The browser page cannot send messages into Copilot chat. With the server the agent collects input with `take_feedback`; with the manual script the input never reaches the agent. VS Code can also show canvases itself with `chat.canvases.enabled`.
 
 ## Still Unproven
 
