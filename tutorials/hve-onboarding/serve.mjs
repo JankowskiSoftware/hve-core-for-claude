@@ -78,7 +78,11 @@ const server = http.createServer(async (req, res) => {
     res.writeHead(200, { 'Content-Type': `${type}; charset=utf-8`, 'Cache-Control': 'no-cache' }).end(body);
 });
 
-await new Promise((resolve, reject) => server.once('error', reject).listen(port, '127.0.0.1', resolve));
+await new Promise((resolve, reject) => server.once('error', reject).listen(port, '127.0.0.1', resolve)).catch((error) => {
+    if (error.code !== 'EADDRINUSE') throw error;
+    console.error(`Port ${port} is in use. If the tutorial already runs, open http://localhost:${port}/\nOtherwise pick another port: node serve.mjs ${port + 1}`);
+    process.exit(1);
+});
 const base = `http://localhost:${server.address().port}`;
 
 if (check) {

@@ -259,7 +259,7 @@ let canvasReady;
 function openCanvas() {
   if (canvasReady) return canvasReady;
   const f = frame();
-  const help = 'This stage shows the real canvas. In <code>tutorials/hve-onboarding</code> run <code>node serve.mjs</code> and open the link it prints.';
+  const help = `This stage shows the real canvas. In <code>tutorials/hve-onboarding</code> run <code>node serve.mjs</code>, then <a target="_top" href="http://localhost:8765/${location.hash}">open this step on the server</a>.`;
   canvasReady = new Promise((resolve) => {
     const fallback = () => {
       f.onload = () => resolve(false);
