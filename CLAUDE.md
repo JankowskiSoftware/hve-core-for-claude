@@ -7,8 +7,7 @@ Repository rules shared with Copilot: @AGENTS.md
 ## Every change
 
 * It works in GitHub Copilot. Check it against Copilot's behavior (`.github/copilot-instructions.md`, VS Code docs); working in Claude Code proves nothing about Copilot, so say what was not run there.
-* It ships by copy-paste into a fresh official clone of `microsoft/hve-core`. Follow upstream's layout, and keep what ships free of dependencies on the Claude port: `plugins/claude-code/`, `.claude/`, `.claude-plugin/`, `plugins/**/.claude-plugin/`, and this file, which all stay here.
-* Finish by naming the files to copy, marking each as new or replacing an upstream file, plus any command to run after copying.
+* It ships by copy-paste into a fresh official clone of `microsoft/hve-core` on `main`, GitLab support and `tutorials/` included. Follow upstream's layout, and keep what ships free of dependencies on the Claude port: `plugins/claude-code/`, `.claude/`, `.claude-plugin/`, `plugins/**/.claude-plugin/`, and this file, which all stay here.
 
 ## Working here
 
