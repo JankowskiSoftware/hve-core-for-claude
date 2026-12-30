@@ -28,7 +28,7 @@ No companion plugin is required to use `hve-base`.
 
 ## Included Components
 
-* Skills: [RPI](../reference/skills/rpi), [Code Review](../reference/skills/code-review), [HVE Builder](../reference/skills/hve-builder), and [HVE Setup](../reference/skills/hve-setup)
+* Skills: [RPI](../reference/skills/rpi), [Code Review](../reference/skills/code-review), [HVE Builder](../reference/skills/hve-builder), [HVE Setup](../reference/skills/hve-setup), and [Open Canvas](../reference/skills/open-canvas)
 * Instructions: `copilot-tracking`, `copilot-tracking-location`, and `hve-builder`
 * Canvases: RPI Workflow (`hve-core-rpi-workflow`), Code Review (`hve-core-code-review`), and Session Log (`hve-core-session-log`)
 

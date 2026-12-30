@@ -10,7 +10,7 @@ import { createInterface } from 'node:readline';
 import { after, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-const SCRIPT = fileURLToPath(new URL('../../plugins/open-canvas.mjs', import.meta.url));
+const SCRIPT = fileURLToPath(new URL('../scripts/open-canvas.mjs', import.meta.url));
 const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'hve-open-canvas-'));
 after(() => fs.rmSync(temp, { recursive: true, force: true }));
 const run = (name) => spawn(process.execPath, [SCRIPT, name], {

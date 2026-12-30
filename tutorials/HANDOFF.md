@@ -14,14 +14,14 @@ Get two teams productive with HVE Core quickly, without reading the long documen
 
 ## Done
 
-| Item                           | Where                                                 | Notes                                                                                                                                        |
-|--------------------------------|-------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------|
-| Role-based onboarding tutorial | [hve-onboarding](hve-onboarding/)                     | Paths by role at Simple and Full levels; [PLAN.md](hve-onboarding/PLAN.md) has the design, [TRACKER.md](hve-onboarding/TRACKER.md) the state |
-| Canvas tutorial                | [rpi-canvas](rpi-canvas/README.md)                    | Sidebar version and guided version with pop-ups and arrows                                                                                   |
-| Claude Code port               | [plugins/claude-code](../plugins/claude-code/)        | Skills, agents, rules, and canvases, plus opening canvases in the browser                                                                    |
-| GitLab backlog                 | [backlog skill](../plugins/delivery/skills/backlog/)  | Issues and epics through `glab`; not run against a real server                                                                               |
-| Open a canvas                  | [open-canvas.mjs](../scripts/plugins/open-canvas.mjs) | Opens a canvas without a Copilot session                                                                                                     |
-| Integration branch             | `main-copilot`                                        | Holds all of the above                                                                                                                       |
+| Item                           | Where                                                            | Notes                                                                                                                                        |
+|--------------------------------|------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------|
+| Role-based onboarding tutorial | [hve-onboarding](hve-onboarding/)                                | Paths by role at Simple and Full levels; [PLAN.md](hve-onboarding/PLAN.md) has the design, [TRACKER.md](hve-onboarding/TRACKER.md) the state |
+| Canvas tutorial                | [rpi-canvas](rpi-canvas/README.md)                               | Sidebar version and guided version with pop-ups and arrows                                                                                   |
+| Claude Code port               | [plugins/claude-code](../plugins/claude-code/)                   | Skills, agents, rules, and canvases, plus opening canvases in the browser                                                                    |
+| GitLab backlog                 | [backlog skill](../plugins/delivery/skills/backlog/)             | Issues and epics through `glab`; not run against a real server                                                                               |
+| Open a canvas                  | [open-canvas skill](../plugins/base/skills/open-canvas/SKILL.md) | Opens a canvas without a Copilot session, also from a plugin install                                                                         |
+| Integration branch             | `main-copilot`                                                   | Holds all of the above                                                                                                                       |
 
 ## The Tutorial
 
@@ -47,14 +47,11 @@ node serve.mjs --check       # the live canvas starts
 
 ## Plugin Distribution
 
-The teams get HVE Core as a plugin, from their own copy of the repository used as a marketplace. The canvas must also open in the browser, by hand and at the points where skills open it now.
+The teams get HVE Core as a plugin, from their own copy of the repository used as a marketplace. The canvas opens in the browser only on request, through the [open-canvas skill](../plugins/base/skills/open-canvas/SKILL.md) or the terminal command in it. No agent receives what the user sends from that page.
 
-1. Spike: a plugin in VS Code starts a canvas server from its own folder, and the agent calls it. Step 3 depends on the result. Proven in Copilot CLI, not yet run in VS Code; see Spike Result.
-2. Manual opening: move `scripts/plugins/open-canvas.mjs` into a new skill, `plugins/base/skills/open-canvas/`.
-3. Automatic opening: a smaller Copilot version of [host.mjs](../plugins/claude-code/canvas/host.mjs) in `plugins/base`, offering the same canvas tools, so skill text barely changes. The manifest sync script must allow it. `chat.canvases.enabled` goes off so canvases do not open twice.
-4. Rollout: copy into the fresh upstream clone, add it as a marketplace, enable the plugin in the team repository.
+Next is rollout: copy into the fresh upstream clone, add it as a marketplace, enable the plugin in the team repository.
 
-The browser page cannot send messages into Copilot chat. With the server the agent collects input with `take_feedback`; with the manual script the input never reaches the agent. VS Code can also show canvases itself with `chat.canvases.enabled`.
+Automatic opening, at the points where skills open the canvas, is dropped for now. It would take a plugin-shipped canvas server; the spike below shows one can start.
 
 ### Spike Result
 
@@ -102,7 +99,7 @@ A throwaway plugin and marketplace, isolated `HOME` and `COPILOT_HOME`, no sign-
 
 #### Effect on the Plan
 
-* Step 3 can go ahead: the server ships inside `plugins/base` and starts by plugin-root path.
+* The server can ship inside `plugins/base` and starts by plugin-root path.
 * Take the workspace from `COPILOT_SESSION_CWD`, else `roots/list`, never from the working directory.
 * Run the manual check before building the Session Log canvas for VS Code.
 * If teams enable `hve-core` rather than the focused plugins, include the sync script change.

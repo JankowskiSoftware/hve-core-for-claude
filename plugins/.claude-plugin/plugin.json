@@ -20,6 +20,7 @@
     "./base/skills/code-review",
     "./base/skills/hve-builder",
     "./base/skills/hve-setup",
+    "./base/skills/open-canvas",
     "./base/skills/rpi",
     "./delivery/skills/backlog",
     "./delivery/skills/documentation",

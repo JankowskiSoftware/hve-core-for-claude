@@ -17,6 +17,10 @@
       "status": "exempt",
       "reason": "Reads operator-authored artifacts and a corpus that follows the shipped template, runs a fixed safety-lint script, and writes only to its declared eval output paths; no network or credentials."
     },
+    "open-canvas": {
+      "status": "exempt",
+      "reason": "Starts the plugin's own canvas extensions on a local port and opens the address it created in a browser; takes only a fixed canvas name, makes no outbound requests, handles no credentials, and writes only to stdout."
+    },
     "architecture": {
       "status": "exempt",
       "reason": "Reads operator-supplied ADR templates/records and DS_CATALOG_V1 catalogs under a 5 MB cap, writes ADRs within declared allow-roots or ERDs to stdout, and reports redacted previews only; no network or subprocess."

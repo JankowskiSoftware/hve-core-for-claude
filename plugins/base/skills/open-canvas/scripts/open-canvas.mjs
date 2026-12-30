@@ -31,7 +31,7 @@ const SDK = `data:text/javascript,${encodeURIComponent(`
 registerHooks({
     resolve: (specifier, context, next) => (specifier === '@github/copilot-sdk/extension' ? { url: SDK, shortCircuit: true } : next(specifier, context)),
 });
-await import(new URL(`../../plugins/base/extensions/${name}/extension.mjs`, import.meta.url).href);
+await import(new URL(`../../../extensions/${name}/extension.mjs`, import.meta.url).href);
 
 const workingDirectory = process.cwd();
 const { url, status } = await globalThis.joinedCanvas.open({

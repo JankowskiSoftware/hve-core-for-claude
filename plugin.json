@@ -41,6 +41,7 @@
     "plugins/base/skills/code-review",
     "plugins/base/skills/hve-builder",
     "plugins/base/skills/hve-setup",
+    "plugins/base/skills/open-canvas",
     "plugins/base/skills/rpi",
     "plugins/delivery/skills/backlog",
     "plugins/delivery/skills/documentation",
