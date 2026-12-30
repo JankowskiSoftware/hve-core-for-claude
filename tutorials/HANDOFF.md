@@ -49,12 +49,63 @@ node serve.mjs --check       # the live canvas starts
 
 The teams get HVE Core as a plugin, from their own copy of the repository used as a marketplace. The canvas must also open in the browser, by hand and at the points where skills open it now.
 
-1. Spike: a plugin in VS Code starts a canvas server from its own folder, and the agent calls it. Step 3 depends on the result.
+1. Spike: a plugin in VS Code starts a canvas server from its own folder, and the agent calls it. Step 3 depends on the result. Proven in Copilot CLI, not yet run in VS Code; see Spike Result.
 2. Manual opening: move `scripts/plugins/open-canvas.mjs` into a new skill, `plugins/base/skills/open-canvas/`.
 3. Automatic opening: a smaller Copilot version of [host.mjs](../plugins/claude-code/canvas/host.mjs) in `plugins/base`, offering the same canvas tools, so skill text barely changes. The manifest sync script must allow it. `chat.canvases.enabled` goes off so canvases do not open twice.
 4. Rollout: copy into the fresh upstream clone, add it as a marketplace, enable the plugin in the team repository.
 
 The browser page cannot send messages into Copilot chat. With the server the agent collects input with `take_feedback`; with the manual script the input never reaches the agent. VS Code can also show canvases itself with `chat.canvases.enabled`.
+
+### Spike Result
+
+A plugin can start an MCP server from its own folder and the agent can call its tools. Proven in Copilot CLI 1.0.129; for VS Code 1.151.1 only read from its bundled code, not run.
+
+#### Proven in Copilot CLI
+
+A throwaway plugin and marketplace, isolated `HOME` and `COPILOT_HOME`, no sign-in: a fake local model (`COPILOT_PROVIDER_BASE_URL`, `COPILOT_OFFLINE=true`) asked for the tools and received their results.
+
+* Both `.mcp.json` in the plugin root and an inline `mcpServers` object in `plugin.json` start servers. A `mcpServers` path string works only without `.mcp.json`; with both, `.mcp.json` wins.
+* The working directory is the plugin root. `./server.mjs`, `${PLUGIN_ROOT}` and `${CLAUDE_PLUGIN_ROOT}` all resolve.
+* A live local marketplace and an installed copy from a git marketplace both work. The copy holds only the plugin folder, so the server must not import from outside it.
+* The server environment has `PLUGIN_ROOT`, `COPILOT_SESSION_CWD` (the workspace) and `COPILOT_AGENT_SESSION_ID`. `roots/list` returned an empty list, and `tools/call` carries no session ID.
+* The agent sees tools as `<server>-<tool>`, and each one needs approval unless allowed.
+
+#### Read in the VS Code Bundle, Not Run
+
+* It reads the same two declarations, sets the working directory to the plugin root, and replaces `${PLUGIN_ROOT}` and `${CLAUDE_PLUGIN_ROOT}`.
+* No workspace or session variable is set for the server. The workspace should come from `roots/list`, which VS Code supports.
+* `tools/call` carries `_meta["vscode.conversationId"]`. Whether it matches any session file on disk, which the Session Log canvas needs, is unknown.
+
+#### Manifest Sync
+
+`Sync-PluginManifest.ps1 -Check`, run on a scratch clone:
+
+* `plugins/base/.mcp.json` passes unchanged, because the script ignores the file.
+* `mcpServers` in either `plugin.json` is rejected, and `npm run plugin:sync` would remove it.
+* The root `hve-core` plugin should not get a root `.mcp.json`, which also configures the repository as a workspace. It needs `mcpServers` in the root `plugin.json`, so the script must preserve that field (`New-PluginManifest` and `$script:SupportedManifestField`), with a Pester test.
+
+#### Not Verified
+
+* Anything live in VS Code, and the official docs pages: the automated permission check blocked reading them.
+* A real model, Windows, the dev pod (the server needs `node` on `PATH`), organization policy (`chat.plugins.enabled` can be managed), and the session ID after `/clear` or resume.
+
+#### Manual VS Code Check
+
+1. Make a folder with `plugin.json` (`name`, `version`), a small stdio MCP server `server.mjs` that logs its working directory, environment, `roots/list` answer and `tools/call` parameters to a file, and this `.mcp.json`:
+
+   ```json
+   { "mcpServers": { "probe": { "type": "stdio", "command": "node", "args": ["${PLUGIN_ROOT}/server.mjs"] } } }
+   ```
+
+2. In a test VS Code profile, add the folder to `chat.pluginLocations` as `"<folder>": true`, and reload.
+3. In Copilot agent chat, ask it to call the probe tool, approve it, and read the log.
+
+#### Effect on the Plan
+
+* Step 3 can go ahead: the server ships inside `plugins/base` and starts by plugin-root path.
+* Take the workspace from `COPILOT_SESSION_CWD`, else `roots/list`, never from the working directory.
+* Run the manual check before building the Session Log canvas for VS Code.
+* If teams enable `hve-core` rather than the focused plugins, include the sync script change.
 
 ## Still Unproven
 
