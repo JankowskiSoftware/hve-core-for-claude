@@ -4,7 +4,7 @@
 
 ## Goal
 
-Get a team productive with HVE Core quickly, without reading the long documentation first.
+Get two teams productive with HVE Core quickly, without reading the long documentation first.
 
 * Learners are software developers and business people.
 * They work in Visual Studio Code with GitHub Copilot and HVE Core, in a preconfigured dev pod with GitLab as the forge.
@@ -49,14 +49,14 @@ node serve.mjs --check       # the live canvas starts
 
 * The owner has not reviewed the tutorial, and no real learner has tried it.
 * GitLab issue creation has not been run against a real server; check it before the tutorial promises it.
-* The dev pod chapter is made up (devfile, image, scripts, proxy). Compare it with the real pod before a team sees it, including whether the pod is built from `main-copilot`, has `glab` signed in, and lets a person open the canvas page.
+* The dev pod chapter is made up (devfile, image, scripts, proxy). Compare it with the real pod before the teams see it, including whether the pod is built from `main-copilot`, has `glab` signed in, and lets a person open the canvas page.
 * The scripted chat is written from the skill files and was not replayed in GitHub Copilot.
 * Only headless Chrome was used: no other browser, touch device, or screen reader.
 
 ## Next
 
 1. The owner reviews the tutorial and ticks the box in [TRACKER.md](hve-onboarding/TRACKER.md).
-2. Try it with a few people from the team without helping them, and fix where they get stuck. Decide then whether each path should end with "now try it in your pod".
+2. Try it with a few people from the teams without helping them, and fix where they get stuck. Decide then whether each path should end with "now try it in your pod".
 
 ## Facts to Keep
 
