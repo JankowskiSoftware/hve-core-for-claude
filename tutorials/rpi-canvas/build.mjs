@@ -1,14 +1,14 @@
 // Builds tutorial.html and guided.html: the real canvas UI plus responses recorded from the real server code.
-// cspell:ignore importmap
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { canvasDocument } from './replica.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const ext = path.resolve(here, '../../plugins/base/extensions/rpi-workflow');
 const load = (file) => import(path.join(ext, file));
-const { createCanvasServer, renderShell } = await load('lib/server.mjs');
+const { createCanvasServer } = await load('lib/server.mjs');
 const { createStore } = await load('lib/store.mjs');
 const { createSourceController } = await load('lib/sources.mjs');
 const { createInstanceRegistry } = await load('lib/lifecycle.mjs');
@@ -136,21 +136,9 @@ function shim(data) {
     };
 }
 
-const uiDir = path.join(ext, 'ui');
+const canvas = await canvasDocument(shim, data, prefs);
+// Also guards the inline scripts of the tutorial page itself.
 const script = (text) => text.replace(/<\/script/gi, '<\\/script');
-const imports = {};
-for (const name of (await fs.readdir(uiDir)).filter((file) => file.endsWith('.mjs'))) {
-    const code = (await fs.readFile(path.join(uiDir, name), 'utf8')).replace(/(\bfrom\s+|^import\s+)'\.\/([\w-]+\.mjs)'/gm, "$1'ui/$2'");
-    imports[`ui/${name}`] = `data:text/javascript;base64,${Buffer.from(code).toString('base64')}`;
-}
-const css = await fs.readFile(path.join(uiDir, 'styles.css'), 'utf8');
-const canvas = renderShell(await fs.readFile(path.join(uiDir, 'index.html'), 'utf8'), prefs)
-    .replace('<link rel="stylesheet" href="/ui/styles.css">', () => `<style>\n${css}</style>`)
-    .replace('<script type="module" src="/ui/app.mjs"></script>', () => [
-        `<script>(${script(shim.toString())})(${script(JSON.stringify(data).replace(/</g, '\\u003c'))});</script>`,
-        `<script type="importmap">${JSON.stringify({ imports })}</script>`,
-        `<script type="module">import 'ui/app.mjs';</script>`,
-    ].join('\n'));
 
 // Step texts come from steps/*.md; common.js holds what each step highlights.
 const md = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
