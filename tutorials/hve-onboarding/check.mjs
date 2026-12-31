@@ -1,19 +1,22 @@
 #!/usr/bin/env node
 // Self-check: opens every step of every path at both levels and reports problems.
-// `node check.mjs [chapter ...]` limits it to the named chapters. Needs Node.js 22.15 or later.
-import { fork, spawn } from 'node:child_process';
+// `node check.mjs [chapter ...]` limits it to the named chapters; `--dist` checks dist/index.html
+// from disk instead of the served tutorial. Needs Node.js 22.15 or later.
+import { fork } from 'node:child_process';
 import { once } from 'node:events';
 import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { readFile, stat } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { Script } from 'node:vm';
 import { launch, sleep } from '../rpi-canvas/chrome.mjs';
+import { startServer } from './server-process.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const docs = path.resolve(here, '../../docs');
-const ids = new Set(process.argv.slice(2));
+const dist = process.argv.includes('--dist');
+const ids = new Set(process.argv.slice(2).filter((arg) => arg !== '--dist'));
 let failed = false;
 
 function problem(where, message) {
@@ -155,6 +158,32 @@ async function check(serve, { send, errors }) {
     for (const id of ids) {
         if (!known.has(id)) problem(`-/-/${id}/0`, 'unknown chapter');
     }
+    if (!ids.size || ids.has('canvas')) await checkSend();
+
+    // Send now goes through, and the answer stays after stepping back.
+    async function checkSend() {
+        const where = 'engineer/full/canvas/send';
+        await load();
+        try {
+            const result = await evaluate(`(async () => {
+                const w = () => document.querySelector('#canvas').contentWindow.document;
+                const until = async (test) => {
+                    for (let i = 0; i < 50 && !test(); i++) await new Promise((done) => setTimeout(done, 100));
+                    return !!test();
+                };
+                await window.tutorial.open('#engineer/full/canvas/8');
+                if (!await until(() => w().querySelector('[data-key="send-confirm"]:not(:disabled)'))) return 'Send now is not ready';
+                w().querySelector('[data-key="send-confirm"]').click();
+                if (!await until(() => !w().querySelector('#sendSheet').open)) return 'the feedback was not sent';
+                await window.tutorial.open('#engineer/full/canvas/5');
+                if (w().querySelector('[data-key="submit-plan.D1"]')) return 'the answer was lost on the way back';
+                return '';
+            })()`);
+            if (result) problem(where, result);
+        } finally {
+            reportErrors(where);
+        }
+    }
 }
 
 function checkSyntax() {
@@ -172,26 +201,15 @@ function checkSyntax() {
 async function run() {
     checkSyntax();
     let server;
-    let stopped;
     let browser;
     const stopServer = async () => {
-        server?.kill();
-        await deadline(stopped, 'server shutdown timed out');
+        if (server) await deadline(server.stop(), 'server shutdown timed out');
     };
     const serve = async () => {
+        if (dist) return pathToFileURL(path.join(here, 'dist/index.html')).href;
         await stopServer();
-        server = spawn(process.execPath, [path.join(here, 'serve.mjs'), '0'], { stdio: ['ignore', 'pipe', 'inherit'] });
-        stopped = new Promise((resolve) => server.once('close', resolve));
-        return deadline(new Promise((resolve, reject) => {
-            let output = '';
-            server.stdout.setEncoding('utf8').on('data', (data) => {
-                output += data;
-                const address = output.match(/Tutorial: (http:\/\/localhost:\d+\/)/)?.[1];
-                if (address) resolve(address);
-            });
-            server.once('error', reject);
-            server.once('exit', (code, signal) => reject(new Error(`server exited (${signal ?? code})`)));
-        }), 'server startup timed out');
+        server = startServer();
+        return deadline(server.address, 'server startup timed out');
     };
     try {
         browser = await deadline(launch(), 'Chrome startup timed out');
@@ -239,7 +257,7 @@ if (process.send) {
         });
     }
     try {
-        worker = fork(fileURLToPath(import.meta.url), [...ids], {
+        worker = fork(fileURLToPath(import.meta.url), process.argv.slice(2), {
             detached: true,
             env: { ...process.env, TMPDIR: tmp },
         });

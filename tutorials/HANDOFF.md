@@ -23,10 +23,10 @@ Get two teams productive with HVE Core quickly, without reading the long documen
 
 ## The Tutorial
 
-* Open `hve-onboarding/index.html` from disk. For the live canvas, run `node serve.mjs` in `hve-onboarding/` (Node.js 22.15 or later) and open the printed link.
+* Open `hve-onboarding/index.html` from disk. Its canvas chapter needs a server: run `node serve.mjs` in `hve-onboarding/` (Node.js 22.15 or later) and open the printed link. To share one file that needs no server, open or send `hve-onboarding/dist/index.html`; rebuild it with `node publish.mjs` (needs Chrome) after changing the tutorial, `sample/`, or the canvas.
 * A learner picks a role and a level. One made-up case runs through every path, and the chat is scripted, so learners need no working install; the trade-off is that they watch rather than do.
 * The pages recreate Visual Studio Code and its panels, following screenshots in the official documentation; no third-party images are committed.
-* The canvas chapter shows the real RPI Workflow canvas, unchanged, with highlights drawn over it. It reads a throwaway copy of `hve-onboarding/sample/`, so answers and comments last until the server stops.
+* The canvas chapter shows the real RPI Workflow canvas, unchanged, with highlights drawn over it. It reads a throwaway copy of `hve-onboarding/sample/`, so answers and comments last until the server stops. `dist/` replays a recording of it: answer, comment, and Send now work until the page reloads, and other writes are refused.
 * A live guide that follows a real chat is postponed.
 
 ## Changing It
@@ -41,6 +41,8 @@ From `hve-onboarding/`:
 node check.mjs               # every step of every path at both levels, in headless Chrome
 node check.mjs plan review   # only these chapter ids
 node serve.mjs --check       # the live canvas starts
+node publish.mjs             # rebuilds dist/index.html
+node check.mjs --dist        # the same steps against dist/index.html
 ```
 
 ## Plugin Distribution

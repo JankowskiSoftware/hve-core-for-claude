@@ -265,7 +265,7 @@ function openCanvas() {
       f.onload = () => resolve(false);
       f.srcdoc = `<p>${help}</p>`;
     };
-    if (location.protocol === 'file:') { fallback(); return; }
+    if (!window.CANVAS && location.protocol === 'file:') { fallback(); return; }
     f.onload = () => {
       const doc = f.contentDocument;
       if (!doc?.querySelector('#phaseRail')) { fallback(); return; }
@@ -273,7 +273,9 @@ function openCanvas() {
       new MutationObserver(() => requestAnimationFrame(place)).observe(doc.body, { subtree: true, childList: true, attributes: true });
       resolve(true);
     };
-    f.src = 'canvas';
+    // publish.mjs embeds a replay of the canvas; otherwise serve.mjs serves the real one.
+    if (window.CANVAS) f.srcdoc = window.CANVAS;
+    else f.src = 'canvas';
   });
   return canvasReady;
 }
