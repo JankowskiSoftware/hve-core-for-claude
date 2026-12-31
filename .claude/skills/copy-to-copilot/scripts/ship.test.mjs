@@ -6,6 +6,7 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
+// cspell:ignore noeol zażółć
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ship-test-'));
 const repo = path.join(root, 'repo');
@@ -51,13 +52,12 @@ test('ship, record, and restore', () => {
   const a = git('rev-parse', '--short=8', 'HEAD');
   const b = commit({ 'shared.txt': 'from a and b\n', 'both.txt': 'ours\n' }, 'b');
   commit({
-    'CLAUDE.md': 'x', 'AGENTS.md': 'x', 'README.md': 'x', 'package.json': '{}',
-    '.claude/s': 'x', 'p/.claude-plugin/s': 'x', 'plugins/claude-code/s': 'x', 'docs/README.md': 'd\n',
+    'CLAUDE.md': 'x', '.claude/s': 'x', 'p/.claude-plugin/s': 'x', 'plugins/claude-code/s': 'x', 'docs/README.md': 'd\n',
   }, 'excluded');
 
   assert.deepEqual(pending(), ['a.txt', 'both.txt', 'docs/README.md', 'shared.txt']);
   assert.match(ok('list'), new RegExp(`shared.txt  \\[shared with ${b}\\]`));
-  assert.match(ok('list'), /NOTE: AGENTS.md/);
+  assert.doesNotMatch(ok('list'), /Claude port/);
 
   // Feature selection, then the branch moves before the confirm.
   ok('export', 'folder', a);
@@ -95,6 +95,13 @@ test('ship, record, and restore', () => {
   assert.match(ship('export', 'folder', 'all').stderr, /Refusing to clear/);
   assert.ok(fs.existsSync(path.join(out, 'files')));
   fs.rmSync(out, { recursive: true });
+
+  commit({ 'docs/README.md': 'see plugins/claude-code\n' }, 'port reference');
+  assert.match(ok('list'), /Claude port.*docs\/README\.md/);
+  assert.match(ok('export', 'folder', 'docs'), /Claude port/);
+  ok('confirm', 'all');
+  commit({ 'docs/README.md': 'see plugins/claude-code\nmore\n' }, 'same reference');
+  assert.doesNotMatch(ok('list'), /Claude port/);
 
   // Text round trip.
   const samples = {

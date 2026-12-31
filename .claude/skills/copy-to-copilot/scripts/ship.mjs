@@ -6,9 +6,10 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+// cspell:ignore objectname noeol
 const SOURCE = 'main-copilot';
-const EXCLUDED = [/(^|\/)\.claude[^/]*\//, /^plugins\/claude-code\//, /^(CLAUDE|AGENTS|README)\.md$/, /^package\.json$/];
-const BY_HAND = ['AGENTS.md', 'README.md', 'package.json'];
+const EXCLUDED = [/(^|\/)\.claude[^/]*\//, /^plugins\/claude-code\//, /^CLAUDE\.md$/];
+const PORT = /plugins\/claude-code|CLAUDE\.md|\.claude\//g;
 const SNAPSHOT = 'copy-to-copilot snapshot';
 const MARKER = '.copy-to-copilot-export';
 
@@ -88,12 +89,12 @@ function state(ref = SOURCE) {
   const rest = [...pending.keys()].filter((p) => !claimed.has(p));
   if (rest.length) features.push({ id: 'other', subject: 'from no single commit (upstream merge or conflict resolution)', files: rest });
 
-  return { source, base, snapshot, previous, upstream, pending, renames, features, C, B };
+  return { source, base, snapshot, upstream, pending, renames, features, S, C };
 }
 
 const owners = (features, p) => features.filter((f) => f.files.includes(p)).map((f) => f.id);
 
-function warnings({ source, base, snapshot, previous, upstream, C, B }) {
+function warnings({ source, upstream }) {
   const dirty = fields('status', '--porcelain', '-z', '--no-renames', '--untracked-files=all')
     .map((entry) => entry.slice(3)).filter(ships);
   if (dirty.length) console.log(`WARNING: uncommitted changes are not exported: ${dirty.join(', ')}`);
@@ -101,19 +102,20 @@ function warnings({ source, base, snapshot, previous, upstream, C, B }) {
     const count = git('rev-list', '--count', `${source}..${u}`);
     if (count !== '0') console.log(`WARNING: ${u} has ${count} commits not merged into ${SOURCE}.`);
   }
-  const since = (snapshot && sourceOf(previous)) || base;
-  const then = tree(exists(since) ? since : base);
-  for (const p of BY_HAND) {
-    if (key(C.get(p)) !== key(then.get(p)) && key(C.get(p)) !== key(B.get(p))) {
-      console.log(`NOTE: ${p} changed since the last snapshot. It is never exported: compare and copy it by hand.`);
-    }
-  }
+}
+
+// Shipped files must not come to depend on the Claude port; mentions already shipped stay quiet.
+function portWarning({ S, C }, paths) {
+  const count = (entry) => (entry ? (run(['cat-file', 'blob', entry.sha]).toString().match(PORT)?.length ?? 0) : 0);
+  const gained = paths.filter((p) => count(C.get(p)) > count(S.get(p)));
+  if (gained.length) console.log(`WARNING: new references to the Claude port, which does not ship: ${gained.join(', ')}`);
 }
 
 function list() {
   const s = state();
   console.log(`Compared with ${s.snapshot?.name ?? `merge-base ${s.base.slice(0, 8)} (plain upstream clone)`}`);
   warnings(s);
+  portWarning(s, [...s.pending.keys()]);
   for (const f of s.features) {
     const files = f.files.filter((p) => s.pending.get(p) !== 'D');
     if (!files.length) continue;
@@ -191,6 +193,7 @@ function exportFiles(args) {
   const s = state(option(rest, '--ref'));
   warnings(s);
   const chosen = select(rest, [...s.pending.keys()], s.features);
+  portWarning(s, chosen);
   const deleted = chosen.filter((p) => s.pending.get(p) === 'D');
   const entries = chosen.filter((p) => s.pending.get(p) !== 'D').map((p) => ({ p, ...s.C.get(p) }));
   const odd = entries.filter((e) => !/^100(644|755)$/.test(e.mode) || e.p.includes('\n'));

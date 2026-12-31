@@ -18,10 +18,8 @@ Get two teams productive with HVE Core quickly, without reading the long documen
 |--------------------------------|------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------|
 | Role-based onboarding tutorial | [hve-onboarding](hve-onboarding/)                                | Paths by role at Simple and Full levels; [PLAN.md](hve-onboarding/PLAN.md) has the design, [TRACKER.md](hve-onboarding/TRACKER.md) the state |
 | Canvas tutorial                | [rpi-canvas](rpi-canvas/README.md)                               | Sidebar version and guided version with pop-ups and arrows                                                                                   |
-| Claude Code port               | [plugins/claude-code](../plugins/claude-code/)                   | Skills, agents, rules, and canvases, plus opening canvases in the browser                                                                    |
 | GitLab backlog                 | [backlog skill](../plugins/delivery/skills/backlog/)             | Issues and epics through `glab`; not run against a real server                                                                               |
 | Open a canvas                  | [open-canvas skill](../plugins/base/skills/open-canvas/SKILL.md) | Opens a canvas without a Copilot session, also from a plugin install                                                                         |
-| Integration branch             | `main-copilot`                                                   | Holds all of the above                                                                                                                       |
 
 ## The Tutorial
 
@@ -108,7 +106,7 @@ A throwaway plugin and marketplace, isolated `HOME` and `COPILOT_HOME`, no sign-
 
 * The owner has not reviewed the tutorial, and no real learner has tried it.
 * GitLab issue creation has not been run against a real server; check it before the tutorial promises it.
-* The dev pod chapter is made up (devfile, image, scripts, proxy). Compare it with the real pod before the teams see it, including whether the pod is built from `main-copilot`, has `glab` signed in, and lets a person open the canvas page.
+* The dev pod chapter is made up (devfile, image, scripts, proxy). Compare it with the real pod before the teams see it, including whether the pod is built from a repository with these changes, has `glab` signed in, and lets a person open the canvas page.
 * The scripted chat is written from the skill files and was not replayed in GitHub Copilot.
 * Only headless Chrome was used: no other browser, touch device, or screen reader.
 

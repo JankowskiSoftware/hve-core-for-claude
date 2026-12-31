@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Recreates the files of a copy-to-copilot text bundle. Writes nothing unless every file verifies.
+# cspell:ignore noeol
 # Usage: restore.sh <bundle.txt> <destination-dir>
 set -euo pipefail
 export LC_ALL=C

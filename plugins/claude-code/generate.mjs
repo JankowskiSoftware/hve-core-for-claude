@@ -45,6 +45,7 @@ export function generate() {
         return `./claude-code/agents/${id}.md`;
     });
     // No version: a set one would hold updates back until upstream releases.
+    // cspell:ignore jankowski
     const repository = 'https://github.com/JankowskiSoftware/hve-core-for-claude';
     files['plugins/.claude-plugin/plugin.json'] = json({
         name, description, author, homepage, repository, license, keywords,

@@ -1,5 +1,7 @@
 # HVE Core on Claude Code
 
+<!-- cspell:ignore jankowski -->
+
 This folder lets Claude Code, in the desktop app and in the terminal, run HVE Core from the same files Copilot uses. The skills, rules, and canvases stay as upstream wrote them.
 
 ## Install
@@ -79,7 +81,7 @@ After merging upstream, regenerate the manifests and subagents, then test:
 
 ```bash
 node plugins/claude-code/generate.mjs
-npm run test:claude-code
+node --test "plugins/claude-code/tests/*.test.mjs"
 ```
 
 `generate.mjs --list` prints the path of each generated file and writes nothing.
