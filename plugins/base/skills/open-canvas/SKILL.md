@@ -35,6 +35,5 @@ The same command works without an agent. Run it in the project folder, with the 
 |-------------------------|----------------------------------------------------------------------------------------------------------|
 | Copilot CLI, `hve-base` | `~/.copilot/installed-plugins/hve-core/hve-base/skills/open-canvas/scripts/open-canvas.mjs`              |
 | Copilot CLI, `hve-core` | `~/.copilot/installed-plugins/hve-core/hve-core/plugins/base/skills/open-canvas/scripts/open-canvas.mjs` |
-| Claude Code, `hve-core` | `~/.claude/plugins/cache/hve-core/hve-core/<version>/base/skills/open-canvas/scripts/open-canvas.mjs`    |
 
 For any other install, ask the agent for the script's path.

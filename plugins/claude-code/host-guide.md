@@ -27,6 +27,8 @@ HVE Core skills are written for GitHub Copilot. In this session, read their host
 
 This host offers `hve-core-rpi-workflow`, `hve-core-code-review`, and `hve-core-session-log`. After `open_canvas` returns a URL, show it with `mcp__Claude_Browser__preview_start` (`url`), and leave that tab open, unless the result says it is in the user's browser. What the user sends from a canvas arrives as a message from the `hve-core` plugin; verify it with `take_feedback`, as the skill's canvas reference says.
 
+To open a canvas from a terminal without an agent, the installed `open-canvas` script is `~/.claude/plugins/cache/hve-core/hve-core/<version>/base/skills/open-canvas/scripts/open-canvas.mjs`.
+
 ## Files
 
 Keep `.copilot-tracking/` and its layout exactly as the skills define them, so work can move between Copilot and Claude Code. When a skill saves lasting preferences to `AGENTS.md`, that file stays the target; tell the user if this project's `CLAUDE.md` does not import it.

@@ -12,7 +12,6 @@ gemba
 geofence
 glab
 iids
-jankowski
 Kaizen
 nant
 pharma
